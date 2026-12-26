@@ -810,10 +810,20 @@ private fun StudyScreen(
                                 if (resource.chapters.isNotEmpty()) {
                                     Text("CHAPTER OUTLINE", color = Color(0xFFD6A63D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     resource.chapters.forEach { chapter ->
-                                        Text(
-                                            "Unit ${chapter.number} · ${chapter.title} · p. ${chapter.firstPage}",
-                                            color = Color(0xFFF4F1E8), fontSize = 12.sp
-                                        )
+                                        TextButton(
+                                            onClick = {
+                                                val chapterUrl = Uri.parse(resource.pdfUrl)
+                                                    .buildUpon()
+                                                    .fragment("page=${chapter.firstPage}")
+                                                    .build()
+                                                context.startActivity(Intent(Intent.ACTION_VIEW, chapterUrl))
+                                            }
+                                        ) {
+                                            Text(
+                                                "Unit ${chapter.number} · ${chapter.title} · p. ${chapter.firstPage}",
+                                                color = Color(0xFFF4F1E8), fontSize = 12.sp
+                                            )
+                                        }
                                     }
                                 }
                                 TextButton(onClick = {
