@@ -71,12 +71,12 @@ fun EthioExamApp(
     authCallbackError: String? = null
 ) {
     var showBrandSplash by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) { delay(1900); showBrandSplash = false }
+    LaunchedEffect(Unit) { delay(2600); showBrandSplash = false }
     if (showBrandSplash) {
         BrandSplashScreen()
         return
     }
-    var tab by remember { mutableStateOf(if (isPasswordRecovery || !authCallbackError.isNullOrBlank()) Tab.PROFILE else Tab.STUDY) }
+    var tab by remember { mutableStateOf(Tab.PROFILE) }
 
     LaunchedEffect(isPasswordRecovery, authCallbackError) {
         if (isPasswordRecovery || !authCallbackError.isNullOrBlank()) tab = Tab.PROFILE
