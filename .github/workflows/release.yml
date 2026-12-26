@@ -14,7 +14,6 @@ jobs:
     timeout-minutes: 40
     env:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/ethio-exam-prep-release.jks
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -44,8 +43,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
-          test -s "$ANDROID_KEYSTORE_PATH"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/ethio-exam-prep-release.jks" >> "$GITHUB_ENV"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ethio-exam-prep-release.jks"
+          test -s "$RUNNER_TEMP/ethio-exam-prep-release.jks"
       - name: Run unit tests and assemble signed release APK
         run: gradle testDebugUnitTest assembleRelease --stacktrace
       - name: Upload signed release APK
