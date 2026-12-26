@@ -5,12 +5,11 @@ import et.ethioexamprep.BuildConfig
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
-import io.github.jan.supabase.auth.providers.Email
+import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.handleDeeplinks
 import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
-import io.github.jan.supabase.postgrest.result.decodeList
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import java.time.Instant
@@ -72,7 +71,7 @@ class SupabaseAuthRepository {
             supabaseUrl = BuildConfig.SUPABASE_URL,
             supabaseKey = BuildConfig.SUPABASE_ANON_KEY
         ) {
-            install(Auth.withNative()) {
+            install(Auth) {
                 scheme = "et.ethioexamprep"
                 host = "auth-callback"
             }
@@ -108,18 +107,20 @@ class SupabaseAuthRepository {
         requireConfigured()
         require(email.isNotBlank()) { "Enter your email address." }
         require(password.length >= 8) { "Use a password with at least 8 characters." }
-        client!!.auth.signUp(
-            Email(email.trim()),
-            password,
-            redirectUrl = AUTH_REDIRECT_URL
-        )
+        client!!.auth.signUpWith(Email, redirectUrl = AUTH_REDIRECT_URL) {
+            email = email.trim()
+            password = password
+        }
     }
 
     suspend fun signIn(email: String, password: String) {
         requireConfigured()
         require(email.isNotBlank()) { "Enter your email address." }
         require(password.isNotBlank()) { "Enter your password." }
-        client!!.auth.signInWithPassword(Email(email.trim()), password)
+        client!!.auth.signInWith(Email) {
+            email = email.trim()
+            password = password
+        }
     }
 
     suspend fun sendPasswordRecovery(email: String) {
