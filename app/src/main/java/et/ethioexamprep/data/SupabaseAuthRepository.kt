@@ -7,11 +7,29 @@ import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Email
 import io.github.jan.supabase.auth.handleDeeplinks
+import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.result.decodeList
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
+import java.time.Instant
 
 /**
  * Supabase Auth adapter. The public anon/publishable key is supplied at build time;
  * never place a service-role key in an Android application.
  */
+@Serializable
+private data class CloudProgressEvent(
+    @SerialName("event_id") val eventId: String,
+    @SerialName("user_id") val userId: String,
+    @SerialName("question_id") val questionId: String,
+    @SerialName("selected_answer") val selectedAnswer: Int,
+    @SerialName("is_correct") val isCorrect: Boolean,
+    @SerialName("occurred_at") val occurredAt: String
+)
+
+data class ProgressSyncResult(val uploaded: Int, val downloaded: Int)
+
 class SupabaseAuthRepository {
     private companion object {
         const val AUTH_REDIRECT_URL = "et.ethioexamprep://auth-callback"
@@ -30,6 +48,7 @@ class SupabaseAuthRepository {
                 scheme = "et.ethioexamprep"
                 host = "auth-callback"
             }
+            install(Postgrest)
         }
     }
 
@@ -87,6 +106,52 @@ class SupabaseAuthRepository {
         requireConfigured()
         require(newPassword.length >= 8) { "Use a password with at least 8 characters." }
         client!!.auth.updateUser { password = newPassword }
+    }
+
+    suspend fun syncProgress(store: LocalStudyStore): ProgressSyncResult {
+        requireConfigured()
+        client!!.auth.awaitInitialization()
+        val session = client!!.auth.currentSessionOrNull()
+            ?: error("Sign in before synchronizing study progress.")
+        val userId = session.user?.id
+            ?: error("Your account session has no user identifier.")
+
+        val pending = store.pendingProgressEvents()
+        val uploadRows = pending.map { event ->
+            CloudProgressEvent(
+                eventId = event.eventId,
+                userId = userId,
+                questionId = event.questionId,
+                selectedAnswer = event.selectedAnswer,
+                isCorrect = event.isCorrect,
+                occurredAt = Instant.ofEpochMilli(event.occurredAtMillis).toString()
+            )
+        }
+        if (uploadRows.isNotEmpty()) {
+            client!!.from("student_progress_events").upsert(uploadRows) {
+                onConflict = "event_id"
+                ignoreDuplicates = true
+            }
+            store.markProgressEventsSynced(pending.map { it.eventId })
+        }
+
+        val remoteRows = client!!.from("student_progress_events")
+            .select()
+            .decodeList<CloudProgressEvent>()
+        val remoteEvents = remoteRows.mapNotNull { row ->
+            runCatching {
+                StudyProgressEvent(
+                    eventId = row.eventId,
+                    questionId = row.questionId,
+                    selectedAnswer = row.selectedAnswer,
+                    isCorrect = row.isCorrect,
+                    occurredAtMillis = Instant.parse(row.occurredAt).toEpochMilli(),
+                    synced = true
+                )
+            }.getOrNull()
+        }
+        store.mergeRemoteProgressEvents(remoteEvents)
+        return ProgressSyncResult(uploaded = uploadRows.size, downloaded = remoteEvents.size)
     }
 
     suspend fun signOut() {
