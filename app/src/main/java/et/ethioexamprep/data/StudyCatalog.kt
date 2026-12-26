@@ -38,7 +38,7 @@ object StudyCatalog {
 
     // Archive categories cover 2019 through the current calendar year.
     // They are not claims that a paper for every year is available.
-    val archiveYears = (2019..2026).reversed().map { year ->
+    val archiveYears = (2020..2026).reversed().map { year ->
         ArchiveYear(
             gregorianYear = year,
             label = year.toString(),
