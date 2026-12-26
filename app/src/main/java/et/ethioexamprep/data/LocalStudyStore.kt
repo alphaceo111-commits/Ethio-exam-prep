@@ -29,7 +29,7 @@ data class LearningStats(
  * A later Room migration can preserve this schema and import these records.
  */
 class LocalStudyStore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 1) {
+    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -37,6 +37,7 @@ class LocalStudyStore(context: Context) :
                 question_id TEXT PRIMARY KEY,
                 attempts INTEGER NOT NULL DEFAULT 0,
                 correct INTEGER NOT NULL DEFAULT 0,
+                last_correct INTEGER NOT NULL DEFAULT 0,
                 last_answer INTEGER NOT NULL DEFAULT -1,
                 bookmarked INTEGER NOT NULL DEFAULT 0,
                 updated_at INTEGER NOT NULL
@@ -65,7 +66,9 @@ class LocalStudyStore(context: Context) :
         )
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) db.execSQL("ALTER TABLE question_progress ADD COLUMN last_correct INTEGER NOT NULL DEFAULT 0")
+    }
 
     @Synchronized
     fun recordQuestionResult(questionId: String, selectedAnswer: Int, isCorrect: Boolean) {
@@ -79,6 +82,7 @@ class LocalStudyStore(context: Context) :
             put("question_id", questionId)
             put("attempts", (existing?.first ?: 0) + 1)
             put("correct", (existing?.second ?: 0) + if (isCorrect) 1 else 0)
+            put("last_correct", if (isCorrect) 1 else 0)
             put("last_answer", selectedAnswer)
             put("bookmarked", existing?.third ?: 0)
             put("updated_at", System.currentTimeMillis())
@@ -156,7 +160,7 @@ class LocalStudyStore(context: Context) :
 
     @Synchronized
     fun incorrectQuestionIds(): Set<String> =
-        readableDatabase.query("question_progress", arrayOf("question_id"), "attempts > correct", null, null, null, "updated_at DESC")
+        readableDatabase.query("question_progress", arrayOf("question_id"), "last_correct = 0 AND attempts > 0", null, null, null, "updated_at DESC")
             .use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) } }
 
     @Synchronized
