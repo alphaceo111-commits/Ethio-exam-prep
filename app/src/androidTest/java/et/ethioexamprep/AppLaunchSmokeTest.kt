@@ -15,12 +15,26 @@ class AppLaunchSmokeTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun studyAndProfileNavigationRenderOnDevice() {
+    fun allPrimaryTabsAndExamArchiveNavigationRenderOnDevice() {
         composeRule.onNodeWithText("ETHIO EXAM PREP").assertIsDisplayed()
         composeRule.onNodeWithText("WELCOME TO YOUR STUDY SPACE").assertIsDisplayed()
 
+        composeRule.onNodeWithText("Mock Exam").performClick()
+        composeRule.onNodeWithText("EXAM CENTER").assertIsDisplayed()
+        composeRule.onNodeWithText("Past examination papers").performClick()
+        composeRule.onNodeWithText(
+            "Browse past Ethiopian examination years from 2016 EC through 2018 EC."
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText("Examination year 2018 EC").performClick()
+        composeRule.onNodeWithText("EXTERNAL GRADE 12 ARCHIVE").assertIsDisplayed()
+        composeRule.onNodeWithText("Back to all years").performClick()
+
+        composeRule.onNodeWithText("Progress").performClick()
+        composeRule.onNodeWithText("YOUR PROGRESS").assertIsDisplayed()
+
         composeRule.onNodeWithText("Profile").performClick()
         composeRule.onNodeWithText("Your learning profile").assertIsDisplayed()
+        composeRule.onNodeWithText("Cloud account service is not configured.").assertIsDisplayed()
 
         composeRule.onNodeWithText("Study").performClick()
         composeRule.onNodeWithText("WELCOME TO YOUR STUDY SPACE").assertIsDisplayed()
