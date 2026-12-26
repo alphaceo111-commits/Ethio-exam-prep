@@ -378,6 +378,7 @@ private fun StudyScreen(
     var stream by remember { mutableStateOf(Stream.NATURAL) }
     var selectedSubject by remember { mutableStateOf<String?>(null) }
     val subjects = StudyCatalog.subjectsFor(grade, stream)
+    val practiceCounts = remember { PracticeBank.questions.groupingBy { it.subject }.eachCount() }
 
     if (selectedSubject == null) {
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -524,7 +525,12 @@ private fun StudyScreen(
                             }
                             Column(Modifier.weight(1f)) {
                                 Text(subject, color = Color(0xFFF4F1E8), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                Text("Open subject overview and available resources", color = Color(0xFFB7C8BE), fontSize = 11.sp)
+                                val questionCount = practiceCounts[subject] ?: 0
+                                Text(
+                                    if (questionCount > 0) "$questionCount original practice questions available"
+                                    else "Practice questions and verified textbook coming soon",
+                                    color = Color(0xFFB7C8BE), fontSize = 11.sp
+                                )
                             }
                             Text("›", color = Color(0xFFD6A63D), fontSize = 27.sp, fontWeight = FontWeight.Light)
                         }
@@ -544,6 +550,12 @@ private fun StudyScreen(
             Text("GRADE $grade", color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Text(selectedSubject!!, color = Color(0xFFF4F1E8), fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
             Text(if (grade >= 11) stream.title else "General curriculum", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 5.dp))
+            val availablePracticeQuestions = practiceCounts[selectedSubject!!] ?: 0
+            Text(
+                if (availablePracticeQuestions > 0) "$availablePracticeQuestions original practice questions are available in this build."
+                else "A subject-specific practice set has not been added yet. No unrelated questions will be substituted.",
+                color = Color(0xFFB7C8BE), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp)
+            )
             Button(
                 onClick = { onPracticeSubject(selectedSubject!!) },
                 modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
