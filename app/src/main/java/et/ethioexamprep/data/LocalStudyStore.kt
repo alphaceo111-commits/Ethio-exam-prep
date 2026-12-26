@@ -264,9 +264,15 @@ class LocalStudyStore(context: Context) :
     @Synchronized
     fun markProgressEventsSynced(eventIds: List<String>) {
         val db = writableDatabase
-        eventIds.forEach { id ->
-            val values = ContentValues().apply { put("synced", 1) }
-            db.update("study_progress_events", values, "event_id = ?", arrayOf(id))
+        db.beginTransaction()
+        try {
+            eventIds.forEach { id ->
+                val values = ContentValues().apply { put("synced", 1) }
+                db.update("study_progress_events", values, "event_id = ?", arrayOf(id))
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
     }
 
@@ -442,6 +448,7 @@ class LocalStudyStore(context: Context) :
 
     @Synchronized
     fun setBookmarked(questionId: String, bookmarked: Boolean) {
+        val db = writableDatabase
         val now = System.currentTimeMillis()
         val values = ContentValues().apply {
             put("question_id", questionId)
@@ -449,8 +456,14 @@ class LocalStudyStore(context: Context) :
             put("bookmark_updated_at", now)
             put("updated_at", now)
         }
-        writableDatabase.insertWithOnConflict("question_progress", null, values, SQLiteDatabase.CONFLICT_IGNORE)
-        writableDatabase.update("question_progress", values, "question_id = ?", arrayOf(questionId))
+        db.beginTransaction()
+        try {
+            db.insertWithOnConflict("question_progress", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+            db.update("question_progress", values, "question_id = ?", arrayOf(questionId))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 
     @Synchronized
