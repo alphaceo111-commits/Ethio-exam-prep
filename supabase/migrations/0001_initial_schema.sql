@@ -80,7 +80,6 @@ create table if not exists public.questions (
     check (question_type in ('single_choice','multiple_choice','image','diagram','table','graph','passage','short_answer')),
   prompt jsonb not null,
   options jsonb not null default '[]'::jsonb,
-  correct_answers jsonb not null default '[]'::jsonb,
   explanation jsonb,
   difficulty text not null default 'medium' check (difficulty in ('easy','medium','hard')),
   marks numeric(8,2) not null default 1 check (marks >= 0),
@@ -103,6 +102,17 @@ create table if not exists public.questions (
     verification_status <> 'published'
     or (verified_by is not null and verified_at is not null)
   )
+);
+
+
+-- Answer keys are kept separate so a student cannot fetch correct answers
+-- from the published question-bank endpoint during an active examination.
+create table if not exists public.question_keys (
+  question_id uuid primary key references public.questions(id) on delete cascade,
+  correct_answers jsonb not null,
+  explanation jsonb,
+  verified_by uuid references auth.users(id),
+  verified_at timestamptz not null default now()
 );
 
 create table if not exists public.exam_sessions (
@@ -177,6 +187,7 @@ alter table public.subjects enable row level security;
 alter table public.chapters enable row level security;
 alter table public.papers enable row level security;
 alter table public.questions enable row level security;
+alter table public.question_keys enable row level security;
 alter table public.exam_sessions enable row level security;
 alter table public.exam_answers enable row level security;
 alter table public.study_attempts enable row level security;
@@ -211,6 +222,8 @@ create policy "questions_read_published" on public.questions
 for select to anon, authenticated using (verification_status = 'published' or public.is_platform_admin());
 create policy "questions_admin_manage" on public.questions
 for all to authenticated using (public.is_platform_admin()) with check (public.is_platform_admin());
+create policy "question_keys_admin_only" on public.question_keys
+for all to authenticated using (public.is_platform_admin()) with check (public.is_platform_admin());
 
 create policy "sessions_owner_read" on public.exam_sessions
 for select to authenticated using (user_id = auth.uid() or public.is_platform_admin());
@@ -243,6 +256,96 @@ create policy "announcements_read_published" on public.announcements
 for select to anon, authenticated using (published_at is not null or public.is_platform_admin());
 create policy "announcements_admin_manage" on public.announcements
 for all to authenticated using (public.is_platform_admin()) with check (public.is_platform_admin());
+
+
+-- Practice explanations are delivered through an authenticated RPC.
+-- During mock exams, do not call this until the session has been submitted.
+create or replace function public.reveal_practice_answer(p_question_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  result jsonb;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+  select jsonb_build_object(
+    'correct_answers', k.correct_answers,
+    'explanation', k.explanation
+  )
+  into result
+  from public.questions q
+  join public.question_keys k on k.question_id = q.id
+  where q.id = p_question_id and q.verification_status = 'published';
+  if result is null then
+    raise exception 'Verified answer is unavailable';
+  end if;
+  return result;
+end;
+$;
+
+-- Server-authoritative, idempotent exam submission. Correct answers never
+-- need to be sent to the Android client before the session is submitted.
+create or replace function public.submit_exam_session(p_session_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  exam public.exam_sessions%rowtype;
+  calculated_score numeric(10,2);
+  calculated_total numeric(10,2);
+  calculated_correct integer;
+begin
+  select * into exam
+  from public.exam_sessions
+  where id = p_session_id and user_id = auth.uid()
+  for update;
+
+  if not found then
+    raise exception 'Exam session not found';
+  end if;
+
+  if exam.status <> 'in_progress' then
+    return jsonb_build_object(
+      'status', exam.status,
+      'score', exam.score,
+      'total_marks', exam.total_marks,
+      'submitted_at', exam.submitted_at
+    );
+  end if;
+
+  select
+    coalesce(sum(case when a.selected_answers = k.correct_answers then q.marks else 0 end), 0),
+    coalesce(sum(q.marks), 0),
+    count(*) filter (where a.selected_answers = k.correct_answers)
+  into calculated_score, calculated_total, calculated_correct
+  from unnest(exam.question_ids) as requested(question_id)
+  join public.questions q on q.id = requested.question_id
+  join public.question_keys k on k.question_id = q.id
+  left join public.exam_answers a
+    on a.session_id = exam.id and a.question_id = q.id;
+
+  update public.exam_sessions
+  set status = 'submitted',
+      submitted_at = now(),
+      score = calculated_score,
+      total_marks = calculated_total
+  where id = exam.id;
+
+  return jsonb_build_object(
+    'status', 'submitted',
+    'score', calculated_score,
+    'total_marks', calculated_total,
+    'correct_count', calculated_correct,
+    'submitted_at', now()
+  );
+end;
+$;
 
 -- NOTE: Never place the Supabase service-role key in the Android app.
 -- Create the first admin by assigning app_metadata.role = 'admin' through a trusted server/admin process.
