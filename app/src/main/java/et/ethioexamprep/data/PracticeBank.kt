@@ -11,6 +11,30 @@ data class PracticeQuestion(
 
 // Original starter practice questions. These are not presented as official past-paper questions.
 object PracticeBank {
+    /**
+     * Builds a mixed mock set with at most one question per subject before
+     * adding any second question from a subject. This keeps short mocks broad.
+     */
+    fun balancedMockQuestions(questionCount: Int, random: kotlin.random.Random = kotlin.random.Random.Default): List<PracticeQuestion> {
+        if (questionCount <= 0 || questions.isEmpty()) return emptyList()
+
+        val remainingBySubject = questions.groupBy { it.subject }
+            .mapValues { (_, items) -> items.shuffled(random).toMutableList() }
+        val selected = mutableListOf<PracticeQuestion>()
+
+        remainingBySubject.keys.shuffled(random).forEach { subject ->
+            if (selected.size < questionCount) {
+                remainingBySubject.getValue(subject).removeAt(0).also(selected::add)
+            }
+        }
+
+        if (selected.size < questionCount) {
+            selected += remainingBySubject.values.flatten().shuffled(random)
+                .take(questionCount - selected.size)
+        }
+        return selected
+    }
+
     val questions = listOf(
         PracticeQuestion("math-001", "Mathematics", "Solve: 3x + 5 = 20.", listOf("3", "5", "7", "15"), 1, "Subtract 5 from both sides: 3x = 15. Divide by 3, so x = 5."),
         PracticeQuestion("math-002", "Mathematics", "What is the gradient of y = 2x + 4?", listOf("4", "−2", "2", "6"), 2, "In y = mx + c, the coefficient m is the gradient. Here m = 2."),
