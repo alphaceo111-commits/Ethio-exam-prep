@@ -187,6 +187,13 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
     var score by remember(preferredSubject) { mutableIntStateOf(0) }
     val question = available.getOrNull(questionIndex) ?: PracticeBank.questions.first()
     var saved by remember(question.id) { mutableStateOf(studyStore.bookmarkedQuestionIds().contains(question.id)) }
+    var resultRecorded by remember(question.id) { mutableStateOf(false) }
+    LaunchedEffect(question.id, chosen) {
+        if (chosen >= 0 && !resultRecorded) {
+            studyStore.recordQuestionResult(question.id, chosen, chosen == question.answerIndex)
+            resultRecorded = true
+        }
+    }
 
     if (available.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -237,7 +244,6 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
                 Button(onClick = { saved = !saved; studyStore.setBookmarked(question.id, saved) }, modifier = Modifier.padding(top = 8.dp)) { Text(if (saved) "Remove bookmark" else "Save question") }
                 Button(
                     onClick = {
-                        studyStore.recordQuestionResult(question.id, chosen, correct)
                         val updatedScore = score + if (correct) 1 else 0
                         score = updatedScore
                         if (questionIndex == available.lastIndex) {
