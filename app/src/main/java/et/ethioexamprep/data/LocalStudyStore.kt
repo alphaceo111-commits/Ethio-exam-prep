@@ -192,7 +192,7 @@ class LocalStudyStore(context: Context) :
 
     @Synchronized
     fun stats(): LearningStats {
-        val attempts = readableDatabase.rawQuery("SELECT COUNT(*) FROM exam_attempts", null).use {
+        val attempts = readableDatabase.rawQuery("SELECT COUNT(*) FROM exam_attempts WHERE mode = 'mock_exam'", null).use {
             if (it.moveToFirst()) it.getInt(0) else 0
         }
         val questions = readableDatabase.rawQuery("SELECT COALESCE(SUM(attempts),0), COALESCE(SUM(correct),0), COALESCE(SUM(bookmarked),0) FROM question_progress", null).use {
