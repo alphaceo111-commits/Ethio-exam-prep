@@ -8,7 +8,7 @@ language sql
 stable
 security definer
 set search_path = public
-as $$
+as $$$
   select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false);
 $$;
 
@@ -31,7 +31,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   insert into public.profiles (id, display_name, preferred_language)
   values (
@@ -42,7 +42,7 @@ begin
   on conflict (id) do nothing;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists on_auth_user_created_profile on auth.users;
 create trigger on_auth_user_created_profile
@@ -299,7 +299,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   result jsonb;
 begin
@@ -326,7 +326,7 @@ begin
   end if;
   return result;
 end;
-$;
+$$;
 
 -- Server-authoritative, idempotent exam submission. Correct answers never
 -- need to be sent to the Android client before the session is submitted.
@@ -335,7 +335,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   exam public.exam_sessions%rowtype;
   calculated_score numeric(10,2);
@@ -386,7 +386,7 @@ begin
     'submitted_at', now()
   );
 end;
-$;
+$$;
 
 -- NOTE: Never place the Supabase service-role key in the Android app.
 -- Create the first admin by assigning app_metadata.role = 'admin' through a trusted server/admin process.
