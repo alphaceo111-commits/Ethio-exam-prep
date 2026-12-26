@@ -31,7 +31,7 @@ begin
     raise exception 'An examination must contain between 1 and 200 questions';
   end if;
 
-  if (select count(distinct question_id) from unnest(p_question_ids) as question_id)
+  if (select count(distinct question_id) from unnest(p_question_ids) as ids(question_id))
      <> cardinality(p_question_ids) then
     raise exception 'Duplicate question IDs are not allowed';
   end if;
