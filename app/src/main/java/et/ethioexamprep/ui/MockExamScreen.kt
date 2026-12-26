@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import et.ethioexamprep.data.PracticeBank
 import et.ethioexamprep.data.LocalStudyStore
 import et.ethioexamprep.data.ExamDraft
+import et.ethioexamprep.data.remainingExamSeconds
 import kotlinx.coroutines.delay
 
 private val examGreen = Color(0xFF123D31)
@@ -76,6 +78,7 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
     }
     var index by remember { mutableIntStateOf((draft?.currentIndex ?: 0).coerceIn(0, questions.lastIndex)) }
     var remaining by remember { mutableIntStateOf(draft?.remainingSeconds?.coerceAtLeast(0) ?: 8 * 60) }
+    var deadline by remember { mutableLongStateOf(draft?.deadlineAtEpochMillis ?: 0L) }
     var started by remember { mutableStateOf(draft?.started == true) }
     var submitted by remember { mutableStateOf(false) }
     var confirmSubmit by remember { mutableStateOf(false) }
@@ -83,7 +86,7 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
     val correctCount = questions.indices.count { answers[it] == questions[it].answerIndex }
     val answeredCount = answers.count { it >= 0 }
 
-    LaunchedEffect(started, submitted, index, remaining, answers.toList(), flagged.toList()) {
+    LaunchedEffect(started, submitted, index, remaining, deadline, answers.toList(), flagged.toList()) {
         if (started && !submitted) {
             studyStore.saveExamDraft(
                 ExamDraft(
@@ -92,7 +95,8 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
                     flagged = flagged.toList(),
                     currentIndex = index,
                     remainingSeconds = remaining,
-                    started = true
+                    started = true,
+                    deadlineAtEpochMillis = deadline
                 )
             )
         } else if (submitted) {
@@ -110,12 +114,22 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
         }
     }
 
-    LaunchedEffect(started, submitted) {
-        while (started && !submitted && remaining > 0) {
-            delay(1_000)
-            remaining -= 1
+    LaunchedEffect(started, submitted, deadline) {
+        if (started && !submitted) {
+            // Older saved drafts have no deadline; establish one once on upgrade.
+            if (deadline <= 0L) {
+                deadline = System.currentTimeMillis() + remaining.coerceAtLeast(0) * 1_000L
+            } else {
+                while (started && !submitted) {
+                    remaining = remainingExamSeconds(deadline, System.currentTimeMillis())
+                    if (remaining == 0) {
+                        submitted = true
+                        break
+                    }
+                    delay(250)
+                }
+            }
         }
-        if (started && remaining == 0) submitted = true
     }
 
     if (!started) {
@@ -131,7 +145,10 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
                     Text("Your answers and timer are saved on this device. You can resume after an interruption.", color = examMuted)
                 }
             }
-            Button(onClick = { started = true }, colors = ButtonDefaults.buttonColors(containerColor = examGold, contentColor = Color(0xFF18221F))) {
+            Button(onClick = {
+                if (deadline <= 0L) deadline = System.currentTimeMillis() + remaining.coerceAtLeast(0) * 1_000L
+                started = true
+            }, colors = ButtonDefaults.buttonColors(containerColor = examGold, contentColor = Color(0xFF18221F))) {
                 Text(if (draft?.started == true) "Resume examination" else "Start examination")
             }
         }
