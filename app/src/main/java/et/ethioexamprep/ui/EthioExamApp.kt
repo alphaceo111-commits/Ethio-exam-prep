@@ -1,5 +1,17 @@
 package et.ethioexamprep.ui
 
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,11 +60,23 @@ fun EthioExamApp() {
                         selected = tab == item,
                         onClick = { tab = item },
                         icon = {
-                            Text(
-                                text = listOf("✎", "◷", "▣", "↗", "●")[index],
-                                fontSize = if (item == Tab.STUDY) 25.sp else 19.sp,
-                                fontWeight = if (item == Tab.STUDY) FontWeight.Bold else FontWeight.Normal
-                            )
+                            if (item == Tab.STUDY) {
+                                Box(
+                                    modifier = Modifier.size(48.dp).background(Color(0xFFD6A63D), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Filled.AutoStories, contentDescription = "Study", tint = Color(0xFF18221F), modifier = Modifier.size(27.dp))
+                                }
+                            } else {
+                                val navIcon = when (item) {
+                                    Tab.PRACTICE -> Icons.Filled.Quiz
+                                    Tab.MOCK -> Icons.Filled.Timer
+                                    Tab.PROGRESS -> Icons.Filled.Insights
+                                    Tab.PROFILE -> Icons.Filled.Person
+                                    Tab.STUDY -> Icons.Filled.AutoStories
+                                }
+                                Icon(navIcon, contentDescription = item.label, tint = if (tab == item) Color(0xFFD6A63D) else Color(0xFFB7C8BE), modifier = Modifier.size(22.dp))
+                            }
                         },
                         label = {
                             Text(
