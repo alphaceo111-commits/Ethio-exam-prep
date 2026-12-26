@@ -358,7 +358,7 @@ private fun ProfileScreen(padding: PaddingValues) {
         Text("Correct answers: ${stats.correctAnswers}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
         Text("Accuracy: ${stats.accuracyPercent}%", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
         Text("Bookmarked questions: ${stats.bookmarkedQuestions}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
-        Text("RECENT EXAM HISTORY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+        Text("RECENT ACTIVITY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
         AttemptHistory(recentAttempts)
         ActionCard("Open revision center", "Review bookmarked questions and questions you answered incorrectly.", { showRevision = true })
         Text("Progress is stored locally on this device. Account sync is not connected yet.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp))
@@ -604,7 +604,7 @@ private fun ProgressScreen(padding: PaddingValues) {
         }
         Spacer(Modifier.height(16.dp))
         Text("Your saved questions: ${stats.bookmarkedQuestions}", color = Color(0xFFF4F1E8))
-        Text("RECENT EXAM HISTORY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
+        Text("RECENT ACTIVITY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
         AttemptHistory(recentAttempts)
         Text("These figures come from practice and exam activity recorded on this device.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 8.dp))
     }
