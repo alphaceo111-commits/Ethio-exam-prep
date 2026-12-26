@@ -229,16 +229,24 @@ create policy "sessions_owner_read" on public.exam_sessions
 for select to authenticated using (user_id = auth.uid() or public.is_platform_admin());
 create policy "sessions_owner_insert" on public.exam_sessions
 for insert to authenticated with check (user_id = auth.uid());
-create policy "sessions_owner_update" on public.exam_sessions
-for update to authenticated using (user_id = auth.uid() or public.is_platform_admin())
-with check (user_id = auth.uid() or public.is_platform_admin());
-
-create policy "exam_answers_owner_access" on public.exam_answers
-for all to authenticated using (
-  exists (select 1 from public.exam_sessions s where s.id = session_id and (s.user_id = auth.uid() or public.is_platform_admin()))
-) with check (
+-- Students may read their own sessions but cannot edit score/status fields.
+create policy "exam_answers_owner_read" on public.exam_answers
+for select to authenticated using (
   exists (select 1 from public.exam_sessions s where s.id = session_id and (s.user_id = auth.uid() or public.is_platform_admin()))
 );
+create policy "exam_answers_insert_while_active" on public.exam_answers
+for insert to authenticated with check (
+  exists (select 1 from public.exam_sessions s where s.id = session_id and s.user_id = auth.uid() and s.status = 'in_progress')
+);
+create policy "exam_answers_update_while_active" on public.exam_answers
+for update to authenticated using (
+  exists (select 1 from public.exam_sessions s where s.id = session_id and s.user_id = auth.uid() and s.status = 'in_progress')
+) with check (
+  exists (select 1 from public.exam_sessions s where s.id = session_id and s.user_id = auth.uid() and s.status = 'in_progress')
+);
+revoke update on public.exam_sessions from anon, authenticated;
+revoke delete on public.exam_sessions from anon, authenticated;
+revoke delete on public.exam_answers from anon, authenticated;
 
 create policy "study_attempts_owner_access" on public.study_attempts
 for all to authenticated using (user_id = auth.uid() or public.is_platform_admin())
@@ -271,6 +279,13 @@ declare
 begin
   if auth.uid() is null then
     raise exception 'Authentication required';
+  end if;
+  if exists (
+    select 1 from public.exam_sessions s
+    where s.user_id = auth.uid() and s.status = 'in_progress'
+      and p_question_id = any(s.question_ids)
+  ) then
+    raise exception 'Answer key is hidden while this question is in an active examination';
   end if;
   select jsonb_build_object(
     'correct_answers', k.correct_answers,
