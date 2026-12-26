@@ -353,7 +353,7 @@ private fun ProfileScreen(padding: PaddingValues) {
         Spacer(Modifier.height(12.dp))
         Text("Saved on this device", color = Color(0xFFD6A63D), fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(12.dp))
-        Text("Completed practice and mock exams: ${stats.attempts}", color = Color(0xFFF4F1E8))
+        Text("Completed mock exams: ${stats.attempts}", color = Color(0xFFF4F1E8))
         Text("Questions answered: ${stats.questionsAnswered}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
         Text("Correct answers: ${stats.correctAnswers}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
         Text("Accuracy: ${stats.accuracyPercent}%", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
@@ -594,7 +594,7 @@ private fun ProgressScreen(padding: PaddingValues) {
         Text("YOUR PROGRESS", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Text("See how your preparation is improving.", color = Color(0xFFF4F1E8), fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatCard("Attempts", stats.attempts.toString(), Modifier.weight(1f))
+            StatCard("Mock exams", stats.attempts.toString(), Modifier.weight(1f))
             StatCard("Accuracy", "${stats.accuracyPercent}%", Modifier.weight(1f))
         }
         Spacer(Modifier.height(10.dp))
