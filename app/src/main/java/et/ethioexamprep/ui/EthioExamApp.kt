@@ -51,6 +51,7 @@ private enum class Tab(val label: String) { PRACTICE("Practice"), MOCK("Mock Exa
 @Composable
 fun EthioExamApp() {
     var tab by remember { mutableStateOf(Tab.STUDY) }
+    var practiceSubject by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         bottomBar = {
@@ -58,7 +59,10 @@ fun EthioExamApp() {
                 Tab.entries.forEachIndexed { index, item ->
                     NavigationBarItem(
                         selected = tab == item,
-                        onClick = { tab = item },
+                        onClick = {
+                            tab = item
+                            if (item == Tab.PRACTICE) practiceSubject = null
+                        },
                         icon = {
                             if (item == Tab.STUDY) {
                                 Box(
@@ -93,9 +97,12 @@ fun EthioExamApp() {
         containerColor = Color(0xFF18221F)
     ) { padding ->
         when (tab) {
-            Tab.PRACTICE -> PracticeScreen(padding, null)
+            Tab.PRACTICE -> PracticeScreen(padding, practiceSubject)
             Tab.MOCK -> MockExamHubScreen(padding)
-            Tab.STUDY -> StudyScreen(padding)
+            Tab.STUDY -> StudyScreen(padding) { subject ->
+                practiceSubject = subject
+                tab = Tab.PRACTICE
+            }
             Tab.PROGRESS -> ProgressScreen(padding)
             Tab.PROFILE -> ProfileScreen(padding)
         }
@@ -165,20 +172,33 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
     val context = LocalContext.current
     val studyStore = remember(context) { LocalStudyStore(context) }
     val available = remember(preferredSubject) {
-        val filtered = if (preferredSubject == null) PracticeBank.questions else PracticeBank.questions.filter { it.subject == preferredSubject }
-        if (filtered.isNotEmpty()) filtered else PracticeBank.questions
+        if (preferredSubject == null) PracticeBank.questions
+        else PracticeBank.questions.filter { it.subject == preferredSubject }
     }
     var questionIndex by remember(preferredSubject) { mutableIntStateOf(0) }
     var chosen by remember(preferredSubject, questionIndex) { mutableIntStateOf(-1) }
     var finished by remember(preferredSubject) { mutableStateOf(false) }
     var score by remember(preferredSubject) { mutableIntStateOf(0) }
-    val question = available[questionIndex.coerceIn(0, available.lastIndex)]
-    var saved by remember(question.id) { mutableStateOf(studyStore.bookmarkedQuestionIds().contains(question.id)) }
+    val question = available.getOrNull(questionIndex)
+    var saved by remember(question?.id) { mutableStateOf(question?.let { studyStore.bookmarkedQuestionIds().contains(it.id) } ?: false) }
 
-    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+    if (available.isEmpty()) {
+        Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("PRACTICE MODE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text(preferredSubject ?: "Mixed subjects", color = Color(0xFFF4F1E8), fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Question set coming soon", color = Color(0xFFF4F1E8), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text("There are no original practice questions for this subject in the current build yet. We will not replace them with unrelated questions or label invented content as an official exam.", color = Color(0xFFB7C8BE), fontSize = 13.sp)
+                }
+            }
+            Text("Choose another subject or return to Study to continue.", color = Color(0xFFB7C8BE), fontSize = 13.sp)
+        }
+    } else Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
         Text("PRACTICE MODE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Spacer(Modifier.height(10.dp))
         Text(preferredSubject ?: "Mixed subjects", color = Color(0xFFF4F1E8), fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text("Original starter questions • not official past-paper content", color = Color(0xFF9EAEA5), fontSize = 11.sp, modifier = Modifier.padding(top = 3.dp))
         if (finished) {
             Spacer(Modifier.height(28.dp))
             Text("Practice complete", color = Color(0xFFF4F1E8), fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -321,7 +341,7 @@ private fun ProfileScreen(padding: PaddingValues) {
 
 
 @Composable
-private fun StudyScreen(padding: PaddingValues) {
+private fun StudyScreen(padding: PaddingValues, onPracticeSubject: (String) -> Unit) {
     var grade by remember { mutableIntStateOf(12) }
     var stream by remember { mutableStateOf(Stream.NATURAL) }
     var selectedSubject by remember { mutableStateOf<String?>(null) }
@@ -465,7 +485,7 @@ private fun StudyScreen(padding: PaddingValues) {
                             }
                             Column(Modifier.weight(1f)) {
                                 Text(subject, color = Color(0xFFF4F1E8), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                Text("View learning materials and practice", color = Color(0xFFB7C8BE), fontSize = 11.sp)
+                                Text("Open subject overview and available resources", color = Color(0xFFB7C8BE), fontSize = 11.sp)
                             }
                             Text("›", color = Color(0xFFD6A63D), fontSize = 27.sp, fontWeight = FontWeight.Light)
                         }
@@ -485,8 +505,16 @@ private fun StudyScreen(padding: PaddingValues) {
             Text("GRADE $grade", color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Text(selectedSubject!!, color = Color(0xFFF4F1E8), fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
             Text(if (grade >= 11) stream.title else "General curriculum", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 5.dp))
+            Button(
+                onClick = { onPracticeSubject(selectedSubject!!) },
+                modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F)),
+                shape = RoundedCornerShape(13.dp)
+            ) {
+                Text("Practice this subject", fontWeight = FontWeight.Bold)
+            }
             Card(
-                modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)),
                 shape = RoundedCornerShape(20.dp)
             ) {
