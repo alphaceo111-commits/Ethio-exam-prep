@@ -282,15 +282,15 @@ private fun PapersScreen(padding: PaddingValues) {
         Text("ETHIOPIAN EXAM ARCHIVE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
         Text(selectedYear?.toString() ?: "Past examination papers", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
         if (selectedYear == null) {
-            Text("Browse the archive from 2020 to 2026. A year is shown as an archive category; only verified documents will be downloadable.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(bottom = 16.dp))
+            Text("Browse past exams from 2019 to 2025. The 2026 exam is marked coming soon because it has not yet been released.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(bottom = 16.dp))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(StudyCatalog.archiveYears) { year ->
                     ActionCard("Examination year ${year.label}", year.note) { selectedYear = year.gregorianYear }
                 }
             }
         } else {
-            Text("YEAR SELECTED", color = Color(0xFFB7C8BE), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text("No verified examination document is currently included for $selectedYear in this project build.", color = Color(0xFFD6A63D), modifier = Modifier.padding(top = 12.dp, bottom = 18.dp))
+            Text(if (selectedYear == 2026) "COMING SOON" else "PAST EXAMINATION YEAR", color = Color(0xFFB7C8BE), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(if (selectedYear == 2026) "The 2026 Ethiopian examination has not been officially released yet. Papers will appear here after release and verification." else "No verified examination document is currently included for $selectedYear in this project build.", color = Color(0xFFD6A63D), modifier = Modifier.padding(top = 12.dp, bottom = 18.dp))
             Text("When papers are added, they will be organized by examination type, stream, subject and calendar system.", color = Color(0xFFB7C8BE))
             Button(onClick = { selectedYear = null }, modifier = Modifier.padding(top = 20.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))) { Text("Back to all years") }
         }
