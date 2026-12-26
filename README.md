@@ -1,33 +1,72 @@
 # ETHIO EXAM PREP
 
-An Android-first study platform for Ethiopian Grade 12 University Entrance Exam preparation.
+An Android-first Ethiopian secondary-school learning and examination-preparation app for Grades 9–12.
 
 ## Product principles
-- Accurate, sourced learning content. No invented past papers or answer keys.
-- Natural Science and Social Science learning paths.
-- English and Amharic-ready interface architecture.
-- Offline-first study access and reliable progress synchronization.
-- Timed mock exams that are never interrupted by advertising.
+- Accurate, sourced learning content. No invented official past papers or answer keys.
+- Grade 9–10 general secondary subject navigation.
+- Grade 11–12 Natural Science and Social Science subject paths.
+- Offline-first practice and device-local progress until cloud sync is configured.
+- Timed mock examinations with persistent answers and deadlines.
+- No advertising interruptions during examinations.
 
-## Initial subjects
+## Curriculum navigation
 
-**Natural Science:** Mathematics, English, Physics, Chemistry, Biology.
+The current in-app subject navigation follows the FDRE Ministry of Education's public secondary-school fact sheet:
+- Grades 9–10: English, Mathematics, Information Technology, Physics, Chemistry, Biology, Geography, History, Civics Education, Economics, Native Language, Health and Physical Education, with optional Federal Language, Foreign Language and Performing/Visual Arts.
+- Grades 11–12 Natural Science: English, Mathematics, Physics, Chemistry, Biology, Information Technology and Agriculture.
+- Grades 11–12 Social Science: English, Mathematics, Geography, History, Economics and Information Technology.
 
-**Social Science:** Mathematics, English, Geography, History, Economics.
+Official reference: [FDRE Ministry of Education — Educational Fact Sheet](https://moe.gov.et/about/fact-sheet).
 
-## Android project
+This is a navigation baseline, not proof that every regional language option or textbook edition has been imported. Schools and regions may have different language offerings.
 
-The Android application is built with Kotlin, Jetpack Compose, and Material 3. Implemented in the current installable MVP: Natural/Social stream and subject navigation; original starter practice questions with explanations; timed 8-question mock exams; question navigator, answer changes, flagging, bookmarks, submission and review; local SQLite persistence for progress and bookmarks; mock-exam answer/timer recovery after interruption; local profile statistics; and an archive screen that clearly marks official papers unavailable until verified files are added. The Android build is verified by GitHub Actions. This is an installable MVP, not the complete platform. Supabase migration SQL is included under `supabase/migrations`, but no Supabase project is connected or deployed. Authentication, cloud sync, AI tutor, admin web panel, full curriculum content, official past papers, broad Amharic localization, and permanent release signing remain unfinished.
+## Implemented Android MVP
 
-## Build
-Open the project in Android Studio (recent stable version), allow Gradle sync, then run the `app` configuration. A GitHub Actions workflow builds a debug APK on pushes and pull requests.
+Built with Kotlin, Jetpack Compose and Material 3.
 
-## Content integrity
-Past-paper years are shown as archive categories only. Actual documents, official answer keys, explanations, sources, and publication status must be reviewed before being added. Ethiopian Calendar and Gregorian year labels must never be silently conflated.
+- Five-tab navigation with Study in the center.
+- Grade and stream selection with subject overview pages.
+- Subject-specific practice availability labels.
+- Original starter questions with explanations, bookmarking and retry.
+- Timed 8-question mixed mock exams with balanced subject selection.
+- Question navigator, answer changes, flagging, submission and answer review.
+- Local SQLite persistence for answers, bookmarks, practice history and mock-exam history.
+- Mock-exam answer and absolute-deadline recovery after app interruption.
+- Local profile statistics, recent activity and revision center.
+- Ethiopian examination archive categories through 2018 EC; 2019 EC is marked coming soon.
+- Official papers and textbook content are not shown as available until verified files are imported.
+
+## Not yet complete — release blockers
+
+- Real account registration/login and account recovery.
+- Supabase project connection, live database migrations and cloud progress sync.
+- Verified Grade 9–12 textbook PDFs, chapter content and curriculum-aligned lessons.
+- A sufficiently comprehensive, reviewed practice-question bank for every listed subject.
+- Verified official past examination papers and answer keys through 2018 EC.
+- Admin content-management workflow and moderation.
+- Full Amharic and Afaan Oromoo localization.
+- Production release signing, release build workflow and device-level QA.
+
+Supabase migration SQL is committed under `supabase/migrations`, but it has **not** been applied to a live Supabase project. The Android app does not yet connect to Supabase. Do not treat the migrations or local SQLite account/progress data as cloud authentication or synchronization.
+
+## Android project and verification
+
+- Application ID: `et.ethioexamprep`
+- Minimum Android SDK: 24
+- Compile SDK: 36
+- Target SDK: 35
+- Java/Kotlin target: 17
+
+GitHub Actions runs Android unit tests and assembles a **debug APK** on pushes and pull requests. A successful debug workflow is not a signed production release. Permanent release signing is not configured.
+
+## Archive integrity
+
+The archive currently lists 2016, 2017 and 2018 EC. The 2019 EC examination corresponds to 2026 GC and is marked as not yet released. Archive year cards are categories only; no official paper is claimed to be available until the actual document and its answer key/source have been reviewed and imported.
 
 ## Brand
-Deep green `#123D31`, gold `#D6A63D`, ivory `#F4F1E8`, and charcoal `#18221F`.
 
-
-## Build automation
-Every push to `main` runs the Android debug APK build and publishes the APK as a workflow artifact when successful.
+- Deep green: `#123D31`
+- Gold: `#D6A63D`
+- Ivory: `#F4F1E8`
+- Charcoal: `#18221F`
