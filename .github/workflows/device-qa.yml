@@ -36,6 +36,10 @@ jobs:
           gradle-version: "9.8.2"
       - name: Run instrumentation tests on Android API ${{ matrix.api-level }}
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # GitHub's Ubuntu 26.04 hosted runner has no KVM accelerator.
+          # Explicitly allow the emulator's TCG software CPU fallback.
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: ${{ matrix.api-level }}
           target: google_apis
