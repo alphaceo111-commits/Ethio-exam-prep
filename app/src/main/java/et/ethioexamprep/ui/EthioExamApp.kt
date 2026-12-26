@@ -42,6 +42,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import et.ethioexamprep.data.SupabaseAuthRepository
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -69,6 +70,12 @@ fun EthioExamApp(
     authSessionVersion: Int = 0,
     authCallbackError: String? = null
 ) {
+    var showBrandSplash by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { delay(1900); showBrandSplash = false }
+    if (showBrandSplash) {
+        BrandSplashScreen()
+        return
+    }
     var tab by remember { mutableStateOf(if (isPasswordRecovery || !authCallbackError.isNullOrBlank()) Tab.PROFILE else Tab.STUDY) }
 
     LaunchedEffect(isPasswordRecovery, authCallbackError) {
@@ -139,6 +146,39 @@ fun EthioExamApp(
             Tab.EXAM -> MockExamHubScreen(padding)
             Tab.LEARN -> LearnScreen(padding)
         }
+    }
+}
+
+@Composable
+private fun BrandSplashScreen() {
+    Column(
+        modifier = Modifier.fillMaxSize().background(
+            androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(Color(0xFF06143B), Color(0xFF0B2D78), Color(0xFF06143B))
+            )
+        ).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Spacer(Modifier.height(12.dp))
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(id = et.ethioexamprep.R.drawable.ic_launcher),
+                contentDescription = "ETHIO EXAM PREP emblem",
+                modifier = Modifier.size(164.dp)
+            )
+            Text("ETHIO EXAM PREP", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+            Text("Learn • Practise • Succeed", color = Color(0xFFE6C879), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(18.dp))
+            androidx.compose.material3.CircularProgressIndicator(
+                color = Color(0xFFD6A63D),
+                trackColor = Color(0xFF31559A),
+                strokeWidth = 3.dp,
+                modifier = Modifier.size(34.dp)
+            )
+            Text("Preparing your learning space…", color = Color(0xFFCBD9F5), fontSize = 13.sp)
+        }
+        Text("POWERED BY ALPHA", color = Color(0xFFD6A63D), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
     }
 }
 
