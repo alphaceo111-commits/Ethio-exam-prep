@@ -291,26 +291,29 @@ class LocalStudyStore(context: Context) :
                     data class ExistingProgress(
                         val attempts: Int,
                         val correct: Int,
+                        val lastCorrect: Int,
+                        val lastAnswer: Int,
                         val bookmarked: Int,
                         val bookmarkUpdatedAt: Long,
                         val updatedAt: Long
                     )
                     val existing = db.query(
                         "question_progress",
-                        arrayOf("attempts", "correct", "bookmarked", "bookmark_updated_at", "updated_at"),
+                        arrayOf("attempts", "correct", "last_correct", "last_answer", "bookmarked", "bookmark_updated_at", "updated_at"),
                         "question_id = ?", arrayOf(event.questionId), null, null, null
                     ).use { cursor ->
                         if (cursor.moveToFirst()) ExistingProgress(
-                            cursor.getInt(0), cursor.getInt(1), cursor.getInt(2),
-                            cursor.getLong(3), cursor.getLong(4)
+                            cursor.getInt(0), cursor.getInt(1), cursor.getInt(2), cursor.getInt(3),
+                            cursor.getInt(4), cursor.getLong(5), cursor.getLong(6)
                         ) else null
                     }
+                    val isLatestAnswer = event.occurredAtMillis >= (existing?.updatedAt ?: 0L)
                     val progress = ContentValues().apply {
                         put("question_id", event.questionId)
                         put("attempts", (existing?.attempts ?: 0) + 1)
                         put("correct", (existing?.correct ?: 0) + if (event.isCorrect) 1 else 0)
-                        put("last_correct", if (event.isCorrect) 1 else 0)
-                        put("last_answer", event.selectedAnswer)
+                        put("last_correct", if (isLatestAnswer) if (event.isCorrect) 1 else 0 else existing?.lastCorrect ?: 0)
+                        put("last_answer", if (isLatestAnswer) event.selectedAnswer else existing?.lastAnswer ?: -1)
                         put("bookmarked", existing?.bookmarked ?: 0)
                         put("bookmark_updated_at", existing?.bookmarkUpdatedAt ?: 0L)
                         put("updated_at", maxOf(existing?.updatedAt ?: 0L, event.occurredAtMillis))
