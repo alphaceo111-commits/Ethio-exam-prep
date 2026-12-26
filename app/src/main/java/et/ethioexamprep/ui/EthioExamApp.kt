@@ -21,6 +21,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import et.ethioexamprep.data.PracticeBank
 import et.ethioexamprep.data.PracticeQuestion
+import et.ethioexamprep.data.LocalStudyStore
 import et.ethioexamprep.data.Stream
 import et.ethioexamprep.data.StudyCatalog
 
@@ -125,6 +127,8 @@ private fun SubjectsScreen(padding: PaddingValues, stream: Stream, onStream: (St
 
 @Composable
 private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
+    val context = LocalContext.current
+    val studyStore = remember(context) { LocalStudyStore(context) }
     val available = remember(preferredSubject) {
         val filtered = if (preferredSubject == null) PracticeBank.questions else PracticeBank.questions.filter { it.subject == preferredSubject }
         if (filtered.isNotEmpty()) filtered else PracticeBank.questions
@@ -170,8 +174,12 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
                 Text(question.explanation, color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 6.dp))
                 Button(
                     onClick = {
+                        studyStore.recordQuestionResult(question.id, chosen, correct)
                         if (correct) score++
-                        if (questionIndex == available.lastIndex) finished = true else questionIndex++
+                        if (questionIndex == available.lastIndex) {
+                            studyStore.recordAttempt("practice", preferredSubject ?: "Mixed subjects", available.size, score + if (correct) 1 else 0)
+                            finished = true
+                        } else questionIndex++
                     },
                     modifier = Modifier.padding(top = 14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))
@@ -203,9 +211,18 @@ private fun PapersScreen(padding: PaddingValues) {
 
 @Composable
 private fun ProfileScreen(padding: PaddingValues) {
+    val context = LocalContext.current
+    val stats = remember(context) { LocalStudyStore(context).stats() }
     Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
         Text("Your learning profile", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
-        Text("Progress is stored for this session in this starter build. Account sign-in and cloud sync will be connected in the next milestone.", color = Color(0xFFB7C8BE))
+        Text("Saved on this device", color = Color(0xFFD6A63D), fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(12.dp))
+        Text("Completed practice and mock exams: ${stats.attempts}", color = Color(0xFFF4F1E8))
+        Text("Questions answered: ${stats.questionsAnswered}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
+        Text("Correct answers: ${stats.correctAnswers}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
+        Text("Accuracy: ${stats.accuracyPercent}%", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
+        Text("Bookmarked questions: ${stats.bookmarkedQuestions}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
+        Text("Progress is stored locally on this device. Account sync is not connected yet.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp))
     }
 }
