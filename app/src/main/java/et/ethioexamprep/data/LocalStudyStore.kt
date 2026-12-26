@@ -450,16 +450,20 @@ class LocalStudyStore(context: Context) :
     fun setBookmarked(questionId: String, bookmarked: Boolean) {
         val db = writableDatabase
         val now = System.currentTimeMillis()
-        val values = ContentValues().apply {
+        val insertValues = ContentValues().apply {
             put("question_id", questionId)
             put("bookmarked", if (bookmarked) 1 else 0)
             put("bookmark_updated_at", now)
-            put("updated_at", now)
+            put("updated_at", 0L)
+        }
+        val updateValues = ContentValues().apply {
+            put("bookmarked", if (bookmarked) 1 else 0)
+            put("bookmark_updated_at", now)
         }
         db.beginTransaction()
         try {
-            db.insertWithOnConflict("question_progress", null, values, SQLiteDatabase.CONFLICT_IGNORE)
-            db.update("question_progress", values, "question_id = ?", arrayOf(questionId))
+            db.insertWithOnConflict("question_progress", null, insertValues, SQLiteDatabase.CONFLICT_IGNORE)
+            db.update("question_progress", updateValues, "question_id = ?", arrayOf(questionId))
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -521,7 +525,7 @@ class LocalStudyStore(context: Context) :
                         put("last_answer", local?.lastAnswer ?: -1)
                         put("bookmarked", if (remote.isBookmarked) 1 else 0)
                         put("bookmark_updated_at", remote.updatedAtMillis)
-                        put("updated_at", maxOf(local?.updatedAt ?: 0L, remote.updatedAtMillis))
+                        put("updated_at", local?.updatedAt ?: 0L)
                     }
                     db.insertWithOnConflict(
                         "question_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE
