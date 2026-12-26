@@ -1,5 +1,8 @@
 package et.ethioexamprep.ui
 
+import android.content.Intent
+import android.net.Uri
+
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Timer
@@ -513,6 +516,7 @@ private fun StudyScreen(
     var stream by remember { mutableStateOf(Stream.NATURAL) }
     var selectedSubject by remember { mutableStateOf<String?>(null) }
     val subjects = StudyCatalog.subjectsFor(grade, stream)
+    val context = LocalContext.current
     val practiceCounts = remember { PracticeBank.questions.groupingBy { it.subject }.eachCount() }
 
     if (selectedSubject == null) {
@@ -708,9 +712,37 @@ private fun StudyScreen(
                     Text("TEXTBOOK & CHAPTER LIBRARY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.sp)
                     Text("Your learning materials belong here.", color = Color(0xFFF4F1E8), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "The verified textbook file and chapter content for this subject have not yet been added to this project build. Original source materials will be shown here when they are reviewed and imported.",
+                        "Textbook chapters are being added from verified Ministry sources. Where a source book is available, open the original Ministry-hosted file; this app does not copy copyrighted textbook pages.",
                         color = Color(0xFFB7C8BE), fontSize = 13.sp
                     )
+                    if (selectedSubject == "English" && grade == 9) {
+                        Text("VERIFIED TEXTBOOK CONTENTS", color = Color(0xFFE6C879), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        listOf(
+                            "1. Living in Urban Areas", "2. Study Skills", "3. Traffic Accident",
+                            "4. National Parks", "5. Horticulture", "6. Poverty in Ethiopia",
+                            "7. Community Services", "8. Communicable Diseases",
+                            "9. Fairness and Equity", "10. The Internet"
+                        ).forEach { unit ->
+                            Text(unit, color = Color(0xFFF4F1E8), fontSize = 13.sp)
+                        }
+                    }
+                    if (selectedSubject == "English" && grade in 9..10) {
+                        val textbookUrl = if (grade == 9) {
+                            "https://learn-english.moe.gov.et/storage/English%20Textbook/15.%20English%20Grade%209%20TextbookFinal_June%2030.pdf"
+                        } else {
+                            "https://learn-english.moe.gov.et/storage/English%20Textbook/16.%20English%20Grade%2010%20Student%20Textnook%20Final%20version-July-9.pdf"
+                        }
+                        TextButton(onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(textbookUrl)))
+                        }) {
+                            Text("Open official Grade $grade English textbook (PDF)", color = Color(0xFFD6A63D))
+                        }
+                    }
+                    TextButton(onClick = {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://moe.gov.et/resources/digital-library-e-learning?lang=en")))
+                    }) {
+                        Text("Open Ministry digital library", color = Color(0xFFD6A63D))
+                    }
                 }
             }
         }
