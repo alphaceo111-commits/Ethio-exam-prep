@@ -54,34 +54,35 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
     val context = LocalContext.current
     val studyStore = remember(context) { LocalStudyStore(context) }
     val savedQuestions = remember(context) { mutableStateListOf<String>().apply { addAll(studyStore.bookmarkedQuestionIds()) } }
-    var didPersist by remember { mutableStateOf(false) }
+    var examRound by remember { mutableIntStateOf(0) }
+    var didPersist by remember(examRound) { mutableStateOf(false) }
     val draft = remember(context) { studyStore.loadExamDraft() }
     val questionLookup = PracticeBank.questions.associateBy { it.id }
-    val questions = remember {
-        val restored = draft?.let { saved ->
+    val questions = remember(examRound) {
+        val restored = if (examRound == 0) draft?.let { saved ->
             saved.questionIds.mapNotNull { questionLookup[it] }
                 .takeIf { it.size == saved.questionIds.size && it.isNotEmpty() }
-        }
+        } else null
         restored ?: PracticeBank.questions.shuffled().take(8)
     }
-    val answers = remember {
+    val answers = remember(examRound) {
         mutableStateListOf<Int>().apply {
-            if (draft != null && draft.answers.size == questions.size) addAll(draft.answers)
+            if (examRound == 0 && draft != null && draft.answers.size == questions.size) addAll(draft.answers)
             else repeat(questions.size) { add(-1) }
         }
     }
-    val flagged = remember {
+    val flagged = remember(examRound) {
         mutableStateListOf<Boolean>().apply {
-            if (draft != null && draft.flagged.size == questions.size) addAll(draft.flagged)
+            if (examRound == 0 && draft != null && draft.flagged.size == questions.size) addAll(draft.flagged)
             else repeat(questions.size) { add(false) }
         }
     }
-    var index by remember { mutableIntStateOf((draft?.currentIndex ?: 0).coerceIn(0, questions.lastIndex)) }
-    var remaining by remember { mutableIntStateOf(draft?.remainingSeconds?.coerceAtLeast(0) ?: 8 * 60) }
-    var deadline by remember { mutableLongStateOf(draft?.deadlineAtEpochMillis ?: 0L) }
-    var started by remember { mutableStateOf(draft?.started == true) }
-    var submitted by remember { mutableStateOf(false) }
-    var confirmSubmit by remember { mutableStateOf(false) }
+    var index by remember(examRound) { mutableIntStateOf(if (examRound == 0) (draft?.currentIndex ?: 0).coerceIn(0, questions.lastIndex) else 0) }
+    var remaining by remember(examRound) { mutableIntStateOf(if (examRound == 0) draft?.remainingSeconds?.coerceAtLeast(0) ?: 8 * 60 else 8 * 60) }
+    var deadline by remember(examRound) { mutableLongStateOf(if (examRound == 0) draft?.deadlineAtEpochMillis ?: 0L else 0L) }
+    var started by remember(examRound) { mutableStateOf(examRound == 0 && draft?.started == true) }
+    var submitted by remember(examRound) { mutableStateOf(false) }
+    var confirmSubmit by remember(examRound) { mutableStateOf(false) }
     val question = questions[index.coerceIn(0, questions.lastIndex)]
     val correctCount = questions.indices.count { answers[it] == questions[it].answerIndex }
     val answeredCount = answers.count { it >= 0 }
@@ -169,6 +170,11 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
                     }
                 }
             }
+            Button(
+                onClick = { examRound++ },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = examGold, contentColor = Color(0xFF18221F))
+            ) { Text("Start another mock exam") }
         }
     } else {
         Column(Modifier.fillMaxSize().padding(scaffoldPadding).verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
