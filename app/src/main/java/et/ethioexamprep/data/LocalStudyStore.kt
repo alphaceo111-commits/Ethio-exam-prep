@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import kotlin.math.ceil
+import java.util.UUID
 
 data class ExamDraft(
     val questionIds: List<String>,
@@ -33,6 +34,15 @@ data class ExamAttempt(
         get() = if (questionCount <= 0) 0 else (correctCount * 100) / questionCount
 }
 
+data class StudyProgressEvent(
+    val eventId: String,
+    val questionId: String,
+    val selectedAnswer: Int,
+    val isCorrect: Boolean,
+    val occurredAtMillis: Long,
+    val synced: Boolean = false
+)
+
 data class LearningStats(
     val attempts: Int,
     val questionsAnswered: Int,
@@ -48,7 +58,7 @@ data class LearningStats(
  * A later Room migration can preserve this schema and import these records.
  */
 class LocalStudyStore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 4) {
+    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 5) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -84,6 +94,7 @@ class LocalStudyStore(context: Context) :
                 completed_at INTEGER NOT NULL
             )""".trimIndent()
         )
+        createProgressEventTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -99,6 +110,21 @@ class LocalStudyStore(context: Context) :
                 completed_at INTEGER NOT NULL
             )""".trimIndent()
         )
+        if (oldVersion < 5) createProgressEventTable(db)
+    }
+
+    private fun createProgressEventTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS study_progress_events (
+                event_id TEXT PRIMARY KEY,
+                question_id TEXT NOT NULL,
+                selected_answer INTEGER NOT NULL,
+                is_correct INTEGER NOT NULL,
+                occurred_at INTEGER NOT NULL,
+                synced INTEGER NOT NULL DEFAULT 0
+            )""".trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS study_progress_events_sync_idx ON study_progress_events(synced, occurred_at)")
     }
 
     @Synchronized
@@ -119,6 +145,84 @@ class LocalStudyStore(context: Context) :
             put("updated_at", System.currentTimeMillis())
         }
         writableDatabase.insertWithOnConflict("question_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        val event = ContentValues().apply {
+            put("event_id", UUID.randomUUID().toString())
+            put("question_id", questionId)
+            put("selected_answer", selectedAnswer)
+            put("is_correct", if (isCorrect) 1 else 0)
+            put("occurred_at", System.currentTimeMillis())
+            put("synced", 0)
+        }
+        writableDatabase.insertWithOnConflict("study_progress_events", null, event, SQLiteDatabase.CONFLICT_IGNORE)
+    }
+
+    @Synchronized
+    fun pendingProgressEvents(limit: Int = 500): List<StudyProgressEvent> =
+        readableDatabase.query(
+            "study_progress_events",
+            arrayOf("event_id", "question_id", "selected_answer", "is_correct", "occurred_at", "synced"),
+            "synced = 0", null, null, null, "occurred_at ASC",
+            limit.coerceIn(1, 2000).toString()
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) add(
+                    StudyProgressEvent(
+                        eventId = cursor.getString(0),
+                        questionId = cursor.getString(1),
+                        selectedAnswer = cursor.getInt(2),
+                        isCorrect = cursor.getInt(3) == 1,
+                        occurredAtMillis = cursor.getLong(4),
+                        synced = cursor.getInt(5) == 1
+                    )
+                )
+            }
+        }
+
+    @Synchronized
+    fun markProgressEventsSynced(eventIds: List<String>) {
+        val db = writableDatabase
+        eventIds.forEach { id ->
+            val values = ContentValues().apply { put("synced", 1) }
+            db.update("study_progress_events", values, "event_id = ?", arrayOf(id))
+        }
+    }
+
+    @Synchronized
+    fun mergeRemoteProgressEvents(events: List<StudyProgressEvent>) {
+        val db = writableDatabase
+        events.forEach { event ->
+            val values = ContentValues().apply {
+                put("event_id", event.eventId)
+                put("question_id", event.questionId)
+                put("selected_answer", event.selectedAnswer)
+                put("is_correct", if (event.isCorrect) 1 else 0)
+                put("occurred_at", event.occurredAtMillis)
+                put("synced", 1)
+            }
+            val inserted = db.insertWithOnConflict(
+                "study_progress_events", null, values, SQLiteDatabase.CONFLICT_IGNORE
+            )
+            if (inserted != -1L) {
+                val existing = db.query(
+                    "question_progress", arrayOf("attempts", "correct", "bookmarked"),
+                    "question_id = ?", arrayOf(event.questionId), null, null, null
+                ).use { cursor ->
+                    if (cursor.moveToFirst()) Triple(cursor.getInt(0), cursor.getInt(1), cursor.getInt(2)) else null
+                }
+                val progress = ContentValues().apply {
+                    put("question_id", event.questionId)
+                    put("attempts", (existing?.first ?: 0) + 1)
+                    put("correct", (existing?.second ?: 0) + if (event.isCorrect) 1 else 0)
+                    put("last_correct", if (event.isCorrect) 1 else 0)
+                    put("last_answer", event.selectedAnswer)
+                    put("bookmarked", existing?.third ?: 0)
+                    put("updated_at", event.occurredAtMillis)
+                }
+                db.insertWithOnConflict(
+                    "question_progress", null, progress, SQLiteDatabase.CONFLICT_REPLACE
+                )
+            }
+        }
     }
 
     @Synchronized
