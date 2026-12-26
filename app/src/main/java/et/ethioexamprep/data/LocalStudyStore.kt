@@ -43,6 +43,12 @@ data class StudyProgressEvent(
     val synced: Boolean = false
 )
 
+data class BookmarkSnapshot(
+    val questionId: String,
+    val isBookmarked: Boolean,
+    val updatedAtMillis: Long
+)
+
 data class LearningStats(
     val attempts: Int,
     val questionsAnswered: Int,
@@ -315,6 +321,57 @@ class LocalStudyStore(context: Context) :
         }
         writableDatabase.insertWithOnConflict("question_progress", null, values, SQLiteDatabase.CONFLICT_IGNORE)
         writableDatabase.update("question_progress", values, "question_id = ?", arrayOf(questionId))
+    }
+
+    @Synchronized
+    fun bookmarkSnapshots(): List<BookmarkSnapshot> =
+        readableDatabase.query(
+            "question_progress",
+            arrayOf("question_id", "bookmarked", "updated_at"),
+            null, null, null, null, "updated_at DESC"
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) add(
+                    BookmarkSnapshot(
+                        questionId = cursor.getString(0),
+                        isBookmarked = cursor.getInt(1) == 1,
+                        updatedAtMillis = cursor.getLong(2)
+                    )
+                )
+            }
+        }
+
+    @Synchronized
+    fun mergeRemoteBookmarks(bookmarks: List<BookmarkSnapshot>) {
+        val db = writableDatabase
+        bookmarks.forEach { remote ->
+            val local = db.query(
+                "question_progress", arrayOf("attempts", "correct", "last_correct", "last_answer", "bookmarked", "updated_at"),
+                "question_id = ?", arrayOf(remote.questionId), null, null, null
+            ).use { cursor ->
+                if (cursor.moveToFirst()) {
+                    listOf(
+                        cursor.getInt(0), cursor.getInt(1), cursor.getInt(2),
+                        cursor.getInt(3), cursor.getInt(4), cursor.getLong(5).toInt()
+                    )
+                } else null
+            }
+            val localUpdatedAt = local?.last()?.toLong() ?: 0L
+            if (remote.updatedAtMillis > localUpdatedAt) {
+                val values = ContentValues().apply {
+                    put("question_id", remote.questionId)
+                    put("attempts", local?.get(0) ?: 0)
+                    put("correct", local?.get(1) ?: 0)
+                    put("last_correct", local?.get(2) ?: 0)
+                    put("last_answer", local?.get(3) ?: -1)
+                    put("bookmarked", if (remote.isBookmarked) 1 else 0)
+                    put("updated_at", remote.updatedAtMillis)
+                }
+                db.insertWithOnConflict(
+                    "question_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE
+                )
+            }
+        }
     }
 
     @Synchronized
