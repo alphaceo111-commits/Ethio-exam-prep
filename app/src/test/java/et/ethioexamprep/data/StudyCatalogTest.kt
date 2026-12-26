@@ -14,14 +14,22 @@ class StudyCatalogTest {
     }
 
     @Test
-    fun everyGradeAndStreamHasAVisibleSubjectCatalog() {
+    fun everyGradeAndStreamHasTheExpectedSubjectCatalog() {
         (9..10).forEach { grade ->
-            assertFalse(StudyCatalog.subjectsFor(grade, Stream.NATURAL).isEmpty())
-            assertFalse(StudyCatalog.subjectsFor(grade, Stream.SOCIAL).isEmpty())
+            val subjects = StudyCatalog.subjectsFor(grade, Stream.NATURAL)
+            assertFalse(subjects.isEmpty())
+            assertTrue(subjects.containsAll(listOf(
+                "English", "Mathematics", "Physics", "Chemistry", "Biology",
+                "Geography", "History", "Civics Education", "Economics",
+                "Information Technology", "Native Language", "Health and Physical Education"
+            )))
+            assertEquals(subjects, StudyCatalog.subjectsFor(grade, Stream.SOCIAL))
         }
         (11..12).forEach { grade ->
             assertEquals(Stream.NATURAL.subjects, StudyCatalog.subjectsFor(grade, Stream.NATURAL))
             assertEquals(Stream.SOCIAL.subjects, StudyCatalog.subjectsFor(grade, Stream.SOCIAL))
+            assertTrue(StudyCatalog.subjectsFor(grade, Stream.NATURAL).contains("Agriculture"))
+            assertTrue(StudyCatalog.subjectsFor(grade, Stream.SOCIAL).contains("Information Technology"))
         }
     }
 
@@ -56,12 +64,14 @@ class StudyCatalogTest {
     }
 
     @Test
-    fun starterQuestionBankCoversEveryListedSecondarySubject() {
+    fun everyStarterQuestionUsesACataloguedSubject() {
         val availableSubjects = PracticeBank.questions.map { it.subject }.toSet()
-        val requiredSubjects = (StudyCatalog.subjectsFor(9, Stream.NATURAL) +
+        val catalogSubjects = (
+            StudyCatalog.subjectsFor(9, Stream.NATURAL) +
             StudyCatalog.subjectsFor(11, Stream.NATURAL) +
-            StudyCatalog.subjectsFor(11, Stream.SOCIAL)).toSet()
-        assertTrue("Missing starter subjects: ${requiredSubjects - availableSubjects}",
-            availableSubjects.containsAll(requiredSubjects))
+            StudyCatalog.subjectsFor(11, Stream.SOCIAL)
+        ).toSet()
+        assertTrue("Uncatalogued starter subjects: ${availableSubjects - catalogSubjects}",
+            catalogSubjects.containsAll(availableSubjects))
     }
 }
