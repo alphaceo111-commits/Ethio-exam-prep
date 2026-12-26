@@ -358,6 +358,12 @@ private fun PapersScreen(padding: PaddingValues) {
                     2017 -> "https://temari.et/exam-prep/papers/grade-12-2017"
                     else -> "https://temari.et/exam-prep/papers/grade-12-2018"
                 }
+                val providerSummary = when (selectedYear) {
+                    2016 -> "Temari reports 28 papers across 10 subjects, with 2,064 questions and worked answers."
+                    2017 -> "Temari reports 29 papers across 9 subjects, with 2,042 questions and worked answers."
+                    2018 -> "Temari reports 45 papers across 9 subjects, with 3,632 questions and worked answers."
+                    else -> "Paper listings are available from the external provider."
+                }
                 Card(
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)),
                     shape = RoundedCornerShape(16.dp),
@@ -365,7 +371,8 @@ private fun PapersScreen(padding: PaddingValues) {
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("EXTERNAL GRADE 12 ARCHIVE", color = Color(0xFFE6C879), fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                        Text("A third-party archive lists Grade 12 entrance-exam papers for this year, with question and answer resources. This source is not the Ministry of Education, and its files have not been independently checked or imported into ETHIO EXAM PREP.", color = Color(0xFFB7C8BE), fontSize = 12.sp)
+                        Text(providerSummary, color = Color(0xFFF4F1E8), fontSize = 12.sp)
+                        Text("Source: Temari.et (independent third party, not MoE/EAES). These are provider-reported listings, not papers verified or imported by ETHIO EXAM PREP. Open the source to inspect each paper and its answer file.", color = Color(0xFFB7C8BE), fontSize = 12.sp)
                         TextButton(onClick = {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(externalArchiveUrl)))
                         }) { Text("Open external $selectedYear EC archive", color = Color(0xFFD6A63D)) }
