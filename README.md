@@ -27,3 +27,7 @@ Past-paper years are shown as archive categories only. Actual documents, officia
 
 ## Brand
 Deep green `#123D31`, gold `#D6A63D`, ivory `#F4F1E8`, and charcoal `#18221F`.
+
+
+## Build automation
+Every push to `main` runs the Android debug APK build and publishes the APK as a workflow artifact when successful.
