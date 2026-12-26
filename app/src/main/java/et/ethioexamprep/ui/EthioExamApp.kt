@@ -126,12 +126,16 @@ fun EthioExamApp(
                 onPractice = { subject -> practiceSubject = subject; tab = Tab.STUDY },
                 onLearn = { tab = Tab.LEARN }
             )
-            Tab.STUDY -> StudyScreen(
-                padding = padding,
-                onPracticeSubject = { subject -> practiceSubject = subject; tab = Tab.STUDY },
-                onProfile = { tab = Tab.PROFILE },
-                onExamCenter = { tab = Tab.EXAM }
-            )
+            Tab.STUDY -> if (practiceSubject != null) {
+                PracticeScreen(padding, practiceSubject)
+            } else {
+                StudyScreen(
+                    padding = padding,
+                    onPracticeSubject = { subject -> practiceSubject = subject },
+                    onProfile = { tab = Tab.PROFILE },
+                    onExamCenter = { tab = Tab.EXAM }
+                )
+            }
             Tab.EXAM -> MockExamHubScreen(padding)
             Tab.LEARN -> LearnScreen(padding)
         }
