@@ -67,7 +67,7 @@ The archive currently lists 2016, 2017 and 2018 EC. The 2019 EC examination corr
 
 ## Brand
 
-- Deep green: `#123D31`
+- Royal navy: `#071B4A`
 - Gold: `#D6A63D`
 - Ivory: `#F4F1E8`
-- Charcoal: `#18221F`
+- Deep blue: `#0B2D78`
