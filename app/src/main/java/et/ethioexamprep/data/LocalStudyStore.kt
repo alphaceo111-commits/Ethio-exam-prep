@@ -5,6 +5,15 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
+data class ExamDraft(
+    val questionIds: List<String>,
+    val answers: List<Int>,
+    val flagged: List<Boolean>,
+    val currentIndex: Int,
+    val remainingSeconds: Int,
+    val started: Boolean
+)
+
 data class LearningStats(
     val attempts: Int,
     val questionsAnswered: Int,
@@ -31,6 +40,17 @@ class LocalStudyStore(context: Context) :
                 last_answer INTEGER NOT NULL DEFAULT -1,
                 bookmarked INTEGER NOT NULL DEFAULT 0,
                 updated_at INTEGER NOT NULL
+            )""".trimIndent()
+        )
+        db.execSQL(
+            """CREATE TABLE exam_draft (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                question_ids TEXT NOT NULL,
+                answers TEXT NOT NULL,
+                flagged TEXT NOT NULL,
+                current_index INTEGER NOT NULL,
+                remaining_seconds INTEGER NOT NULL,
+                started INTEGER NOT NULL
             )""".trimIndent()
         )
         db.execSQL(
@@ -64,6 +84,39 @@ class LocalStudyStore(context: Context) :
             put("updated_at", System.currentTimeMillis())
         }
         writableDatabase.insertWithOnConflict("question_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    @Synchronized
+    fun saveExamDraft(draft: ExamDraft) {
+        val values = ContentValues().apply {
+            put("id", 1)
+            put("question_ids", draft.questionIds.joinToString(","))
+            put("answers", draft.answers.joinToString(","))
+            put("flagged", draft.flagged.joinToString(",") { if (it) "1" else "0" })
+            put("current_index", draft.currentIndex)
+            put("remaining_seconds", draft.remainingSeconds)
+            put("started", if (draft.started) 1 else 0)
+        }
+        writableDatabase.insertWithOnConflict("exam_draft", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    @Synchronized
+    fun loadExamDraft(): ExamDraft? =
+        readableDatabase.query("exam_draft", arrayOf("question_ids", "answers", "flagged", "current_index", "remaining_seconds", "started"), "id = 1", null, null, null, null)
+            .use { cursor ->
+                if (!cursor.moveToFirst()) null else ExamDraft(
+                    questionIds = cursor.getString(0).split(",").filter { it.isNotBlank() },
+                    answers = cursor.getString(1).split(",").mapNotNull { it.toIntOrNull() },
+                    flagged = cursor.getString(2).split(",").map { it == "1" },
+                    currentIndex = cursor.getInt(3),
+                    remainingSeconds = cursor.getInt(4),
+                    started = cursor.getInt(5) == 1
+                )
+            }
+
+    @Synchronized
+    fun clearExamDraft() {
+        writableDatabase.delete("exam_draft", "id = 1", null)
     }
 
     @Synchronized
