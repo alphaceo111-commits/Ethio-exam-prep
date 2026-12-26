@@ -1,0 +1,165 @@
+package et.ethioexamprep.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import et.ethioexamprep.data.PracticeBank
+import kotlinx.coroutines.delay
+
+private val examGreen = Color(0xFF123D31)
+private val examGold = Color(0xFFD6A63D)
+private val examIvory = Color(0xFFF4F1E8)
+private val examMuted = Color(0xFFB7C8BE)
+
+@Composable
+fun MockExamScreen() {
+    val questions = remember { PracticeBank.questions.shuffled().take(8) }
+    val answers = remember { mutableStateListOf<Int>().apply { repeat(questions.size) { add(-1) } } }
+    val flagged = remember { mutableStateListOf<Boolean>().apply { repeat(questions.size) { add(false) } } }
+    var index by remember { mutableIntStateOf(0) }
+    var remaining by remember { mutableIntStateOf(8 * 60) }
+    var started by remember { mutableStateOf(false) }
+    var submitted by remember { mutableStateOf(false) }
+    var confirmSubmit by remember { mutableStateOf(false) }
+    val question = questions[index]
+    val correctCount = questions.indices.count { answers[it] == questions[it].answerIndex }
+    val answeredCount = answers.count { it >= 0 }
+
+    LaunchedEffect(started, submitted) {
+        while (started && !submitted && remaining > 0) {
+            delay(1_000)
+            remaining -= 1
+        }
+        if (started && remaining == 0) submitted = true
+    }
+
+    if (!started) {
+        Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text("MOCK EXAM", color = examGold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text("Entrance exam simulation", color = examIvory, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Text("An original starter assessment using the current practice bank. It is not an official Ethiopian entrance examination paper.", color = examMuted)
+            Card(colors = CardDefaults.cardColors(containerColor = examGreen)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("8 questions", color = examIvory, fontWeight = FontWeight.SemiBold)
+                    Text("8-minute timer", color = examIvory)
+                    Text("Answers are hidden until submission.", color = examMuted)
+                    Text("Your answers remain in this screen while the exam is active.", color = examMuted)
+                }
+            }
+            Button(onClick = { started = true }, colors = ButtonDefaults.buttonColors(containerColor = examGold, contentColor = Color(0xFF18221F))) {
+                Text("Start examination")
+            }
+        }
+    } else if (submitted) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("EXAMINATION RESULT", color = examGold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text("$correctCount / ${questions.size}", color = examIvory, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text("${(correctCount * 100) / questions.size}% score • $answeredCount answered • ${questions.size - answeredCount} unanswered", color = examMuted)
+            Text("Answer review", color = examIvory, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            questions.forEachIndexed { qIndex, item ->
+                val isCorrect = answers[qIndex] == item.answerIndex
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D))) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Q${qIndex + 1}. ${item.prompt}", color = examIvory, fontWeight = FontWeight.SemiBold)
+                        Text("Your answer: ${if (answers[qIndex] < 0) "Not answered" else item.choices[answers[qIndex]]}", color = examMuted)
+                        Text("Correct answer: ${item.choices[item.answerIndex]}", color = if (isCorrect) Color(0xFF8FD3A8) else examGold)
+                        Text(item.explanation, color = examMuted, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+    } else {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("MOCK EXAM", color = examGold, fontWeight = FontWeight.Bold)
+                Text(" ${remaining / 60}:${(remaining % 60).toString().padStart(2, '0')}", color = if (remaining < 60) Color(0xFFFF8A80) else examIvory, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Question ${index + 1} of ${questions.size}", color = examIvory)
+                Text("$answeredCount answered", color = examMuted)
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                itemsIndexed(questions) { qIndex, _ ->
+                    val status = when {
+                        qIndex == index -> examGold
+                        flagged[qIndex] -> Color(0xFF9C78D4)
+                        answers[qIndex] >= 0 -> Color(0xFF438A69)
+                        else -> Color(0xFF405149)
+                    }
+                    OutlinedButton(onClick = { index = qIndex }, modifier = Modifier.size(48.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = status)) {
+                        Text("${qIndex + 1}", fontSize = 12.sp)
+                    }
+                }
+            }
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D))) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(question.subject.uppercase(), color = examGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(question.prompt, color = examIvory, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                    question.choices.forEachIndexed { choiceIndex, choice ->
+                        val selected = answers[index] == choiceIndex
+                        OutlinedButton(
+                            onClick = { answers[index] = choiceIndex },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = if (selected) examGold else examIvory)
+                        ) { Text("${('A' + choiceIndex)}. $choice") }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = { flagged[index] = !flagged[index] }) {
+                    Text(if (flagged[index]) "Remove flag" else "Flag for review", color = examGold)
+                }
+                TextButton(onClick = { answers[index] = -1 }) { Text("Clear answer", color = examMuted) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { if (index > 0) index-- }, modifier = Modifier.weight(1f), enabled = index > 0) { Text("Previous") }
+                Button(onClick = { if (index < questions.lastIndex) index++ else confirmSubmit = true }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = examGold, contentColor = Color(0xFF18221F))) {
+                    Text(if (index == questions.lastIndex) "Review & submit" else "Next")
+                }
+            }
+            TextButton(onClick = { confirmSubmit = true }) { Text("Submit examination", color = examGold) }
+        }
+    }
+
+    if (confirmSubmit && !submitted) {
+        AlertDialog(
+            onDismissRequest = { confirmSubmit = false },
+            title = { Text("Submit examination?") },
+            text = { Text("$answeredCount of ${questions.size} questions answered. You cannot change answers after submission.") },
+            confirmButton = { TextButton(onClick = { submitted = true; confirmSubmit = false }) { Text("Submit") } },
+            dismissButton = { TextButton(onClick = { confirmSubmit = false }) { Text("Continue exam") } }
+        )
+    }
+}
