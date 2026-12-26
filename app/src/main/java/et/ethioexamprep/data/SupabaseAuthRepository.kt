@@ -108,9 +108,10 @@ class SupabaseAuthRepository {
         require(emailAddress.isNotBlank()) { "Enter your email address." }
         require(passwordValue.length >= 8) { "Use a password with at least 8 characters." }
         client!!.auth.signUpWith(Email, redirectUrl = AUTH_REDIRECT_URL) {
-            email = emailAddress.trim()
-            password = passwordValue
+            this.email = emailAddress.trim()
+            this.password = passwordValue
         }
+        client!!.auth.awaitInitialization()
     }
 
     suspend fun signIn(emailAddress: String, passwordValue: String) {
@@ -118,9 +119,10 @@ class SupabaseAuthRepository {
         require(emailAddress.isNotBlank()) { "Enter your email address." }
         require(passwordValue.isNotBlank()) { "Enter your password." }
         client!!.auth.signInWith(Email) {
-            email = emailAddress.trim()
-            password = passwordValue
+            this.email = emailAddress.trim()
+            this.password = passwordValue
         }
+        client!!.auth.awaitInitialization()
     }
 
     suspend fun sendPasswordRecovery(email: String) {
@@ -135,6 +137,7 @@ class SupabaseAuthRepository {
     suspend fun updatePassword(newPassword: String) {
         requireConfigured()
         require(newPassword.length >= 8) { "Use a password with at least 8 characters." }
+        client!!.auth.awaitInitialization()
         client!!.auth.updateUser { password = newPassword }
     }
 
