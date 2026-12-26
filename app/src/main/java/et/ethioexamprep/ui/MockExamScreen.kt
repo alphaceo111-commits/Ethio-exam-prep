@@ -63,7 +63,7 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
             saved.questionIds.mapNotNull { questionLookup[it] }
                 .takeIf { it.size == saved.questionIds.size && it.isNotEmpty() }
         } else null
-        restored ?: PracticeBank.questions.shuffled().take(8)
+        restored ?: PracticeBank.balancedMockQuestions(8)
     }
     val answers = remember(examRound) {
         mutableStateListOf<Int>().apply {
