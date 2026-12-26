@@ -1,10 +1,12 @@
 package et.ethioexamprep.data
 
+import android.content.Intent
 import et.ethioexamprep.BuildConfig
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Email
+import io.github.jan.supabase.auth.handleDeeplinks
 
 /**
  * Supabase Auth adapter. The public anon/publishable key is supplied at build time;
@@ -25,13 +27,24 @@ class SupabaseAuthRepository {
             supabaseKey = BuildConfig.SUPABASE_ANON_KEY
         ) {
             install(Auth.withNative()) {
-                scheme = "et.ethioexamp"
+                scheme = "et.ethioexamprep"
                 host = "auth-callback"
             }
         }
     }
 
     fun isConfigured(): Boolean = configured
+
+    suspend fun awaitSessionInitialization() {
+        if (configured) client!!.auth.awaitInitialization()
+    }
+
+    fun isSignedIn(): Boolean =
+        configured && client!!.auth.currentSessionOrNull() != null
+
+    fun handleDeepLink(intent: Intent) {
+        if (configured) client!!.handleDeeplinks(intent)
+    }
 
     suspend fun register(email: String, password: String) {
         requireConfigured()
