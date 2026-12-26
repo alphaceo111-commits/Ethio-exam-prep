@@ -26,7 +26,8 @@ class MainActivity : ComponentActivity() {
                 EthioExamApp(
                     isPasswordRecovery = isPasswordRecovery,
                     authRepository = authRepository,
-                    authSessionVersion = authSessionVersion
+                    authSessionVersion = authSessionVersion,
+                    authCallbackError = authCallbackError
                 )
             }
         }
