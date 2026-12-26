@@ -11,6 +11,10 @@ import io.github.jan.supabase.auth.providers.Email
  * never place a service-role key in an Android application.
  */
 class SupabaseAuthRepository {
+    private companion object {
+        const val AUTH_REDIRECT_URL = "et.ethioexamprep://auth-callback"
+    }
+
     private val configured: Boolean
         get() = BuildConfig.SUPABASE_URL.isNotBlank() &&
             BuildConfig.SUPABASE_ANON_KEY.isNotBlank()
@@ -20,7 +24,10 @@ class SupabaseAuthRepository {
             supabaseUrl = BuildConfig.SUPABASE_URL,
             supabaseKey = BuildConfig.SUPABASE_ANON_KEY
         ) {
-            install(Auth)
+            install(Auth.withNative()) {
+                scheme = "et.ethioexamp"
+                host = "auth-callback"
+            }
         }
     }
 
@@ -30,7 +37,11 @@ class SupabaseAuthRepository {
         requireConfigured()
         require(email.isNotBlank()) { "Enter your email address." }
         require(password.length >= 8) { "Use a password with at least 8 characters." }
-        client!!.auth.signUp(Email(email.trim()), password)
+        client!!.auth.signUp(
+            Email(email.trim()),
+            password,
+            redirectUrl = AUTH_REDIRECT_URL
+        )
     }
 
     suspend fun signIn(email: String, password: String) {
@@ -43,7 +54,16 @@ class SupabaseAuthRepository {
     suspend fun sendPasswordRecovery(email: String) {
         requireConfigured()
         require(email.isNotBlank()) { "Enter your email address." }
-        client!!.auth.resetPasswordForEmail(email.trim())
+        client!!.auth.resetPasswordForEmail(
+            email = email.trim(),
+            redirectUrl = AUTH_REDIRECT_URL
+        )
+    }
+
+    suspend fun updatePassword(newPassword: String) {
+        requireConfigured()
+        require(newPassword.length >= 8) { "Use a password with at least 8 characters." }
+        client!!.auth.updateUser { password = newPassword }
     }
 
     suspend fun signOut() {
