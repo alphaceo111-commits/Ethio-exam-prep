@@ -13,6 +13,7 @@ import io.github.jan.supabase.postgrest.result.decodeList
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import java.time.Instant
+import et.ethioexamprep.data.ExamAttempt
 
 /**
  * Supabase Auth adapter. The public anon/publishable key is supplied at build time;
@@ -36,11 +37,24 @@ private data class CloudBookmark(
     @SerialName("updated_at") val updatedAt: String
 )
 
+@Serializable
+private data class CloudExamAttempt(
+    @SerialName("attempt_id") val attemptId: String,
+    @SerialName("user_id") val userId: String,
+    val mode: String,
+    val subject: String,
+    @SerialName("question_count") val questionCount: Int,
+    @SerialName("correct_count") val correctCount: Int,
+    @SerialName("completed_at") val completedAt: String
+)
+
 data class ProgressSyncResult(
     val uploaded: Int,
     val downloaded: Int,
     val bookmarksUploaded: Int,
-    val bookmarksDownloaded: Int
+    val bookmarksDownloaded: Int,
+    val examAttemptsUploaded: Int,
+    val examAttemptsDownloaded: Int
 )
 
 class SupabaseAuthRepository {
@@ -159,6 +173,41 @@ class SupabaseAuthRepository {
             }
         }
 
+        val remoteAttempts = client!!.from("student_exam_attempts")
+            .select()
+            .decodeList<CloudExamAttempt>()
+        val remoteAttemptHistory = remoteAttempts.mapNotNull { row ->
+            runCatching {
+                ExamAttempt(
+                    id = 0L,
+                    mode = row.mode,
+                    subject = row.subject,
+                    questionCount = row.questionCount,
+                    correctCount = row.correctCount,
+                    completedAt = Instant.parse(row.completedAt).toEpochMilli(),
+                    cloudId = row.attemptId
+                )
+            }.getOrNull()
+        }
+        store.mergeRemoteExamAttempts(remoteAttemptHistory)
+        val localAttempts = store.allExamAttempts(2000).map { attempt ->
+            CloudExamAttempt(
+                attemptId = attempt.cloudId,
+                userId = userId,
+                mode = attempt.mode,
+                subject = attempt.subject,
+                questionCount = attempt.questionCount,
+                correctCount = attempt.correctCount,
+                completedAt = Instant.ofEpochMilli(attempt.completedAt).toString()
+            )
+        }
+        if (localAttempts.isNotEmpty()) {
+            client!!.from("student_exam_attempts").upsert(localAttempts) {
+                onConflict = "attempt_id"
+                ignoreDuplicates = true
+            }
+        }
+
         val pending = store.pendingProgressEvents()
         val uploadRows = pending.map { event ->
             CloudProgressEvent(
@@ -198,7 +247,9 @@ class SupabaseAuthRepository {
             uploaded = uploadRows.size,
             downloaded = remoteEvents.size,
             bookmarksUploaded = bookmarkRows.size,
-            bookmarksDownloaded = bookmarkSnapshots.size
+            bookmarksDownloaded = bookmarkSnapshots.size,
+            examAttemptsUploaded = localAttempts.size,
+            examAttemptsDownloaded = remoteAttemptHistory.size
         )
     }
 
