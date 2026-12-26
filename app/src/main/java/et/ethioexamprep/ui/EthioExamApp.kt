@@ -175,9 +175,10 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
                 Button(
                     onClick = {
                         studyStore.recordQuestionResult(question.id, chosen, correct)
-                        if (correct) score++
+                        val updatedScore = score + if (correct) 1 else 0
+                        score = updatedScore
                         if (questionIndex == available.lastIndex) {
-                            studyStore.recordAttempt("practice", preferredSubject ?: "Mixed subjects", available.size, score + if (correct) 1 else 0)
+                            studyStore.recordAttempt("practice", preferredSubject ?: "Mixed subjects", available.size, updatedScore)
                             finished = true
                         } else questionIndex++
                     },
