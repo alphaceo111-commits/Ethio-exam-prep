@@ -556,7 +556,7 @@ private fun ProfileScreen(
                     },
                     enabled = !syncBusy && signedInThisSession && auth.isConfigured(),
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF456B58), contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B55C5), contentColor = Color.White)
                 ) {
                     Text(if (syncBusy) "Synchronizing…" else "Sync study progress")
                 }
@@ -705,7 +705,7 @@ private fun StudyScreen(
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (selected) Color(0xFF456B58) else Color(0xFF123F9E),
+                                            containerColor = if (selected) Color(0xFF1B55C5) else Color(0xFF123F9E),
                                             contentColor = Color(0xFFF4F1E8)
                                         ),
                                         contentPadding = PaddingValues(vertical = 10.dp, horizontal = 8.dp)
@@ -873,7 +873,7 @@ private fun MissionScreen(padding: PaddingValues, onPractice: (String) -> Unit, 
         }
         if (grade >= 11) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Stream.entries.forEach { item -> Button(onClick = { stream = item }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (stream == item) Color(0xFF456B58) else Color(0xFF123F9E))) { Text(item.title, fontSize = 11.sp) } }
+                Stream.entries.forEach { item -> Button(onClick = { stream = item }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (stream == item) Color(0xFF1B55C5) else Color(0xFF123F9E))) { Text(item.title, fontSize = 11.sp) } }
             }
         }
         Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF0B2D78)), shape = RoundedCornerShape(20.dp)) {
@@ -911,7 +911,7 @@ private fun LearnScreen(padding: PaddingValues) {
     LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text("LEARN LIBRARY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp); Text("Textbooks and study materials", color = Color(0xFFF4F1E8), fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp)); Text("Browse catalogued education sources. Older archive editions are marked for checking.", color = Color(0xFFCBD9F5), fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp)) }
         item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { (9..12).forEach { value -> Button(onClick = { grade = value; selectedSubject = null }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = if (grade == value) Color(0xFFD6A63D) else Color(0xFF123F9E), contentColor = if (grade == value) Color(0xFF071B4A) else Color.White), contentPadding = PaddingValues(vertical = 10.dp, horizontal = 2.dp)) { Text("$value", fontWeight = FontWeight.Bold) } } } }
-        if (grade >= 11) item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Stream.entries.forEach { item -> Button(onClick = { stream = item; selectedSubject = null }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (stream == item) Color(0xFF456B58) else Color(0xFF123F9E))) { Text(item.title, fontSize = 11.sp) } } } }
+        if (grade >= 11) item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Stream.entries.forEach { item -> Button(onClick = { stream = item; selectedSubject = null }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (stream == item) Color(0xFF1B55C5) else Color(0xFF123F9E))) { Text(item.title, fontSize = 11.sp) } } } }
         if (selectedSubject == null) {
             item { Text("CHOOSE A SUBJECT", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
             items(subjects) { subject ->
