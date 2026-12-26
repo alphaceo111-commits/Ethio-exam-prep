@@ -36,13 +36,13 @@ object StudyCatalog {
         GradeCatalog(12, "Grade 12", Stream.NATURAL.subjects, true)
     )
 
-    // Archive categories cover 2019 through the current calendar year.
-    // They are not claims that a paper for every year is available.
-    val archiveYears = (2020..2026).reversed().map { year ->
+    // Past-paper categories run from 2019 through 2025. 2026 is shown as
+    // coming soon because that exam has not yet been released.
+    val archiveYears = (2019..2026).reversed().map { year ->
         ArchiveYear(
             gregorianYear = year,
             label = year.toString(),
-            note = "Verified papers are shown here only after the original document and source are checked."
+            note = if (year == 2026) "Coming soon — the 2026 Ethiopian exam has not been released yet." else "Past examination year. Only verified original papers will be shown as available."
         )
     }
 
