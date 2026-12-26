@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import kotlin.math.ceil
 
 data class ExamDraft(
     val questionIds: List<String>,
@@ -11,8 +12,14 @@ data class ExamDraft(
     val flagged: List<Boolean>,
     val currentIndex: Int,
     val remainingSeconds: Int,
-    val started: Boolean
+    val started: Boolean,
+    val deadlineAtEpochMillis: Long = 0L
 )
+
+/** Returns the ceiling of the remaining wall-clock seconds, clamped at zero. */
+fun remainingExamSeconds(deadlineAtEpochMillis: Long, nowMillis: Long): Int =
+    if (deadlineAtEpochMillis <= 0L) 0
+    else ceil((deadlineAtEpochMillis - nowMillis).coerceAtLeast(0L) / 1_000.0).toInt()
 
 data class LearningStats(
     val attempts: Int,
@@ -29,7 +36,7 @@ data class LearningStats(
  * A later Room migration can preserve this schema and import these records.
  */
 class LocalStudyStore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 2) {
+    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -51,7 +58,8 @@ class LocalStudyStore(context: Context) :
                 flagged TEXT NOT NULL,
                 current_index INTEGER NOT NULL,
                 remaining_seconds INTEGER NOT NULL,
-                started INTEGER NOT NULL
+                started INTEGER NOT NULL,
+                deadline_at INTEGER NOT NULL DEFAULT 0
             )""".trimIndent()
         )
         db.execSQL(
@@ -68,6 +76,7 @@ class LocalStudyStore(context: Context) :
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) db.execSQL("ALTER TABLE question_progress ADD COLUMN last_correct INTEGER NOT NULL DEFAULT 0")
+        if (oldVersion < 3) db.execSQL("ALTER TABLE exam_draft ADD COLUMN deadline_at INTEGER NOT NULL DEFAULT 0")
     }
 
     @Synchronized
@@ -100,13 +109,14 @@ class LocalStudyStore(context: Context) :
             put("current_index", draft.currentIndex)
             put("remaining_seconds", draft.remainingSeconds)
             put("started", if (draft.started) 1 else 0)
+            put("deadline_at", draft.deadlineAtEpochMillis)
         }
         writableDatabase.insertWithOnConflict("exam_draft", null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
     @Synchronized
     fun loadExamDraft(): ExamDraft? =
-        readableDatabase.query("exam_draft", arrayOf("question_ids", "answers", "flagged", "current_index", "remaining_seconds", "started"), "id = 1", null, null, null, null)
+        readableDatabase.query("exam_draft", arrayOf("question_ids", "answers", "flagged", "current_index", "remaining_seconds", "started", "deadline_at"), "id = 1", null, null, null, null)
             .use { cursor ->
                 if (!cursor.moveToFirst()) null else ExamDraft(
                     questionIds = cursor.getString(0).split(",").filter { it.isNotBlank() },
@@ -114,7 +124,8 @@ class LocalStudyStore(context: Context) :
                     flagged = cursor.getString(2).split(",").map { it == "1" },
                     currentIndex = cursor.getInt(3),
                     remainingSeconds = cursor.getInt(4),
-                    started = cursor.getInt(5) == 1
+                    started = cursor.getInt(5) == 1,
+                    deadlineAtEpochMillis = cursor.getLong(6)
                 )
             }
 
