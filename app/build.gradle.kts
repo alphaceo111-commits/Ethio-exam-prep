@@ -39,22 +39,21 @@ android {
 dependencies {
     constraints {
         implementation("androidx.lifecycle:lifecycle-runtime-compose") {
-            version { strictly("2.9.4") }
+            version { strictly("2.11.0") }
         }
         implementation("androidx.lifecycle:lifecycle-viewmodel-compose") {
-            version { strictly("2.9.4") }
+            version { strictly("2.11.0") }
         }
         implementation("androidx.lifecycle:lifecycle-runtime") {
-            version { strictly("2.9.4") }
+            version { strictly("2.11.0") }
         }
         implementation("androidx.lifecycle:lifecycle-viewmodel") {
-            version { strictly("2.9.4") }
+            version { strictly("2.11.0") }
         }
     }
     implementation(platform("androidx.compose:compose-bom:2025.10.00"))
     implementation("io.github.jan-tennert.supabase:auth-kt:3.9.0")
     implementation("io.github.jan-tennert.supabase:postgrest-kt:3.9.0")
-    implementation("io.github.jan-tennert.supabase:postgrest-kt:3.8.0")
     implementation("io.ktor:ktor-client-android:3.6.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("androidx.activity:activity-compose:1.11.0")
@@ -63,8 +62,8 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.navigation:navigation-compose:2.9.5")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
 }
