@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import et.ethioexamprep.data.PracticeBank
 import et.ethioexamprep.data.LocalStudyStore
+import et.ethioexamprep.data.ExamDraft
 import kotlinx.coroutines.delay
 
 private val examGreen = Color(0xFF123D31)
@@ -52,17 +53,50 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
     val studyStore = remember(context) { LocalStudyStore(context) }
     val savedQuestions = remember(context) { mutableStateListOf<String>().apply { addAll(studyStore.bookmarkedQuestionIds()) } }
     var didPersist by remember { mutableStateOf(false) }
-    val questions = remember { PracticeBank.questions.shuffled().take(8) }
-    val answers = remember { mutableStateListOf<Int>().apply { repeat(questions.size) { add(-1) } } }
-    val flagged = remember { mutableStateListOf<Boolean>().apply { repeat(questions.size) { add(false) } } }
-    var index by remember { mutableIntStateOf(0) }
-    var remaining by remember { mutableIntStateOf(8 * 60) }
-    var started by remember { mutableStateOf(false) }
+    val draft = remember(context) { studyStore.loadExamDraft() }
+    val questionLookup = PracticeBank.questions.associateBy { it.id }
+    val questions = remember {
+        draft?.questionIds?.mapNotNull { questionLookup[it] }
+            ?.takeIf { it.size == draft.questionIds.size && it.isNotEmpty() }
+            ?: PracticeBank.questions.shuffled().take(8)
+    }
+    val answers = remember {
+        mutableStateListOf<Int>().apply {
+            if (draft != null && draft.answers.size == questions.size) addAll(draft.answers)
+            else repeat(questions.size) { add(-1) }
+        }
+    }
+    val flagged = remember {
+        mutableStateListOf<Boolean>().apply {
+            if (draft != null && draft.flagged.size == questions.size) addAll(draft.flagged)
+            else repeat(questions.size) { add(false) }
+        }
+    }
+    var index by remember { mutableIntStateOf((draft?.currentIndex ?: 0).coerceIn(0, questions.lastIndex)) }
+    var remaining by remember { mutableIntStateOf(draft?.remainingSeconds?.coerceAtLeast(0) ?: 8 * 60) }
+    var started by remember { mutableStateOf(draft?.started == true) }
     var submitted by remember { mutableStateOf(false) }
     var confirmSubmit by remember { mutableStateOf(false) }
-    val question = questions[index]
+    val question = questions[index.coerceIn(0, questions.lastIndex)]
     val correctCount = questions.indices.count { answers[it] == questions[it].answerIndex }
     val answeredCount = answers.count { it >= 0 }
+
+    LaunchedEffect(started, submitted, index, remaining, answers.toList(), flagged.toList()) {
+        if (started && !submitted) {
+            studyStore.saveExamDraft(
+                ExamDraft(
+                    questionIds = questions.map { it.id },
+                    answers = answers.toList(),
+                    flagged = flagged.toList(),
+                    currentIndex = index,
+                    remainingSeconds = remaining,
+                    started = true
+                )
+            )
+        } else if (submitted) {
+            studyStore.clearExamDraft()
+        }
+    }
 
     LaunchedEffect(submitted) {
         if (submitted && !didPersist) {
@@ -92,11 +126,11 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
                     Text("8 questions", color = examIvory, fontWeight = FontWeight.SemiBold)
                     Text("8-minute timer", color = examIvory)
                     Text("Answers are hidden until submission.", color = examMuted)
-                    Text("Your answers remain in this screen while the exam is active.", color = examMuted)
+                    Text("Your answers and timer are saved on this device. You can resume after an interruption.", color = examMuted)
                 }
             }
             Button(onClick = { started = true }, colors = ButtonDefaults.buttonColors(containerColor = examGold, contentColor = Color(0xFF18221F))) {
-                Text("Start examination")
+                Text(if (draft?.started == true) "Resume examination" else "Start examination")
             }
         }
     } else if (submitted) {
