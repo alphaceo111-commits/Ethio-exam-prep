@@ -30,6 +30,7 @@ data class ExamAttempt(
     val correctCount: Int,
     val completedAt: Long
 ) {
+    val cloudId: String = "",
     val scorePercent: Int
         get() = if (questionCount <= 0) 0 else (correctCount * 100) / questionCount
 }
@@ -64,7 +65,7 @@ data class LearningStats(
  * A later Room migration can preserve this schema and import these records.
  */
 class LocalStudyStore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 5) {
+    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 6) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -93,6 +94,7 @@ class LocalStudyStore(context: Context) :
         db.execSQL(
             """CREATE TABLE exam_attempts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                cloud_id TEXT NOT NULL UNIQUE,
                 mode TEXT NOT NULL,
                 subject TEXT NOT NULL,
                 question_count INTEGER NOT NULL,
@@ -117,6 +119,19 @@ class LocalStudyStore(context: Context) :
             )""".trimIndent()
         )
         if (oldVersion < 5) createProgressEventTable(db)
+        if (oldVersion < 6) {
+            db.execSQL("ALTER TABLE exam_attempts ADD COLUMN cloud_id TEXT")
+            db.rawQuery("SELECT id FROM exam_attempts WHERE cloud_id IS NULL", null).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(0)
+                    val values = ContentValues().apply {
+                        put("cloud_id", UUID.randomUUID().toString())
+                    }
+                    db.update("exam_attempts", values, "id = ?", arrayOf(id.toString()))
+                }
+            }
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS exam_attempts_cloud_id_idx ON exam_attempts(cloud_id)")
+        }
     }
 
     private fun createProgressEventTable(db: SQLiteDatabase) {
@@ -269,6 +284,7 @@ class LocalStudyStore(context: Context) :
     @Synchronized
     fun recordAttempt(mode: String, subject: String, questionCount: Int, correctCount: Int) {
         val values = ContentValues().apply {
+            put("cloud_id", UUID.randomUUID().toString())
             put("mode", mode)
             put("subject", subject)
             put("question_count", questionCount)
@@ -282,7 +298,7 @@ class LocalStudyStore(context: Context) :
     fun recentAttempts(limit: Int = 8): List<ExamAttempt> =
         readableDatabase.query(
             "exam_attempts",
-            arrayOf("id", "mode", "subject", "question_count", "correct_count", "completed_at"),
+            arrayOf("id", "mode", "subject", "question_count", "correct_count", "completed_at", "cloud_id"),
             null, null, null, null, "completed_at DESC, id DESC",
             limit.coerceIn(1, 50).toString()
         ).use { cursor ->
@@ -294,11 +310,33 @@ class LocalStudyStore(context: Context) :
                         subject = cursor.getString(2),
                         questionCount = cursor.getInt(3),
                         correctCount = cursor.getInt(4),
-                        completedAt = cursor.getLong(5)
+                        completedAt = cursor.getLong(5),
+                        cloudId = cursor.getString(6)
                     )
                 )
             }
         }
+
+    @Synchronized
+    fun allExamAttempts(limit: Int = 1000): List<ExamAttempt> = recentAttempts(limit.coerceIn(1, 2000))
+
+    @Synchronized
+    fun mergeRemoteExamAttempts(attempts: List<ExamAttempt>) {
+        val db = writableDatabase
+        attempts.forEach { attempt ->
+            val values = ContentValues().apply {
+                put("cloud_id", attempt.cloudId)
+                put("mode", attempt.mode)
+                put("subject", attempt.subject)
+                put("question_count", attempt.questionCount)
+                put("correct_count", attempt.correctCount)
+                put("completed_at", attempt.completedAt)
+            }
+            db.insertWithOnConflict(
+                "exam_attempts", null, values, SQLiteDatabase.CONFLICT_IGNORE
+            )
+        }
+    }
 
     @Synchronized
     fun stats(): LearningStats {
