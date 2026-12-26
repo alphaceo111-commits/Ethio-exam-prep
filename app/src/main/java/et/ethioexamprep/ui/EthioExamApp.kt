@@ -59,8 +59,8 @@ import et.ethioexamprep.data.StudyCatalog
 private enum class Tab(val label: String) { PRACTICE("Practice"), MOCK("Mock Exam"), STUDY("Study"), PROGRESS("Progress"), PROFILE("Profile") }
 
 @Composable
-fun EthioExamApp() {
-    var tab by remember { mutableStateOf(Tab.STUDY) }
+fun EthioExamApp(isPasswordRecovery: Boolean = false) {
+    var tab by remember { mutableStateOf(if (isPasswordRecovery) Tab.PROFILE else Tab.STUDY) }
     var practiceSubject by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -119,7 +119,7 @@ fun EthioExamApp() {
                 onExamCenter = { tab = Tab.MOCK }
             )
             Tab.PROGRESS -> ProgressScreen(padding)
-            Tab.PROFILE -> ProfileScreen(padding)
+            Tab.PROFILE -> ProfileScreen(padding, isPasswordRecovery)
         }
     }
 }
@@ -345,7 +345,7 @@ private fun PapersScreen(padding: PaddingValues) {
 }
 
 @Composable
-private fun ProfileScreen(padding: PaddingValues) {
+private fun ProfileScreen(padding: PaddingValues, isPasswordRecovery: Boolean) {
     val context = LocalContext.current
     val store = remember(context) { LocalStudyStore(context) }
     val stats = remember(context) { store.stats() }
@@ -355,6 +355,7 @@ private fun ProfileScreen(padding: PaddingValues) {
     var showRevision by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
     var registering by remember { mutableStateOf(false) }
     var authBusy by remember { mutableStateOf(false) }
     var authMessage by remember { mutableStateOf("") }
@@ -383,6 +384,30 @@ private fun ProfileScreen(padding: PaddingValues) {
                         "Supabase project URL and public anon key are required. No demo account is created and your local study data remains on this device.",
                         color = Color(0xFFB7C8BE), fontSize = 12.sp
                     )
+                }
+                if (isPasswordRecovery) {
+                    Text("Choose a new password", color = Color(0xFFE6C879), fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(
+                        value = newPassword, onValueChange = { newPassword = it },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("New password (minimum 8 characters)") },
+                        visualTransformation = PasswordVisualTransformation()
+                    )
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                authBusy = true
+                                authMessage = runCatching { auth.updatePassword(newPassword) }
+                                    .fold(
+                                        onSuccess = { "Your password has been updated. You can now sign in with it." },
+                                        onFailure = { it.message ?: "Could not update your password." }
+                                    )
+                                authBusy = false
+                            }
+                        },
+                        enabled = !authBusy && auth.isConfigured() && newPassword.length >= 8,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))
+                    ) { Text(if (authBusy) "Please wait…" else "Update password") }
                 }
                 OutlinedTextField(
                     value = email, onValueChange = { email = it },
