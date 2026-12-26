@@ -58,6 +58,7 @@ import et.ethioexamprep.data.PracticeQuestion
 import et.ethioexamprep.data.LocalStudyStore
 import et.ethioexamprep.data.Stream
 import et.ethioexamprep.data.StudyCatalog
+import et.ethioexamprep.data.TextbookCatalog
 
 private enum class Tab(val label: String) { PRACTICE("Practice"), MOCK("Mock Exam"), STUDY("Study"), PROGRESS("Progress"), PROFILE("Profile") }
 
@@ -68,7 +69,11 @@ fun EthioExamApp(
     authSessionVersion: Int = 0,
     authCallbackError: String? = null
 ) {
-    var tab by remember { mutableStateOf(if (isPasswordRecovery) Tab.PROFILE else Tab.STUDY) }
+    var tab by remember { mutableStateOf(if (isPasswordRecovery || !authCallbackError.isNullOrBlank()) Tab.PROFILE else Tab.STUDY) }
+
+    LaunchedEffect(isPasswordRecovery, authCallbackError) {
+        if (isPasswordRecovery || !authCallbackError.isNullOrBlank()) tab = Tab.PROFILE
+    }
     var practiceSubject by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -447,7 +452,7 @@ private fun ProfileScreen(
                                 authBusy = true
                                 authMessage = runCatching { auth.updatePassword(newPassword) }
                                     .fold(
-                                        onSuccess = { "Your password has been updated. You can now sign in with it." },
+                                        onSuccess = { "Your password has been updated. You can continue with your account." },
                                         onFailure = { it.message ?: "Could not update your password." }
                                     )
                                 authBusy = false
@@ -478,8 +483,14 @@ private fun ProfileScreen(
                                     if (registering) auth.register(email, password) else auth.signIn(email, password)
                                 }.fold(
                                     onSuccess = {
-                                        if (registering) "Registration request sent. Check your email for confirmation before signing in."
-                                        else { signedInThisSession = true; "Successfully signed in." }
+                                        if (registering) {
+                                            signedInThisSession = auth.isSignedIn()
+                                            if (signedInThisSession) "Account created and signed in."
+                                            else "Registration request sent. Check your email for confirmation before signing in."
+                                        } else {
+                                            signedInThisSession = true
+                                            "Successfully signed in."
+                                        }
                                     },
                                     onFailure = { it.message ?: "Account request failed. Please try again." }
                                 )
@@ -747,7 +758,7 @@ private fun StudyScreen(
             }
         }
     } else {
-        Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp)) {
             TextButton(onClick = { selectedSubject = null }) { Text("‹  Back to study space", color = Color(0xFFD6A63D)) }
             Text("GRADE $grade", color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Text(selectedSubject!!, color = Color(0xFFF4F1E8), fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
@@ -775,30 +786,42 @@ private fun StudyScreen(
                     Text("TEXTBOOK & CHAPTER LIBRARY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.sp)
                     Text("Your learning materials belong here.", color = Color(0xFFF4F1E8), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Textbook chapters are being added from verified Ministry sources. Where a source book is available, open the original Ministry-hosted file; this app does not copy copyrighted textbook pages.",
+                        "Open the Ministry-linked textbook PDF and use the chapter outline where one has been verified. Older archive books are clearly marked so they are not mistaken for current curriculum editions.",
                         color = Color(0xFFB7C8BE), fontSize = 13.sp
                     )
-                    if (selectedSubject == "English" && grade == 9) {
-                        Text("VERIFIED TEXTBOOK CONTENTS", color = Color(0xFFE6C879), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        listOf(
-                            "1. Living in Urban Areas", "2. Study Skills", "3. Traffic Accident",
-                            "4. National Parks", "5. Horticulture", "6. Poverty in Ethiopia",
-                            "7. Community Services", "8. Communicable Diseases",
-                            "9. Fairness and Equity", "10. The Internet"
-                        ).forEach { unit ->
-                            Text(unit, color = Color(0xFFF4F1E8), fontSize = 13.sp)
-                        }
-                    }
-                    if (selectedSubject == "English" && grade in 9..10) {
-                        val textbookUrl = if (grade == 9) {
-                            "https://learn-english.moe.gov.et/storage/English%20Textbook/15.%20English%20Grade%209%20TextbookFinal_June%2030.pdf"
-                        } else {
-                            "https://learn-english.moe.gov.et/storage/English%20Textbook/16.%20English%20Grade%2010%20Student%20Textnook%20Final%20version-July-9.pdf"
-                        }
-                        TextButton(onClick = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(textbookUrl)))
-                        }) {
-                            Text("Open official Grade $grade English textbook (PDF)", color = Color(0xFFD6A63D))
+                    val textbookResources = TextbookCatalog.resourcesFor(grade, selectedSubject!!)
+                    if (textbookResources.isEmpty()) {
+                        Text(
+                            "No direct textbook PDF has been catalogued for this grade and subject yet. Check the Ministry digital library for newer releases.",
+                            color = Color(0xFFE6C879), fontSize = 12.sp
+                        )
+                    } else {
+                        textbookResources.forEach { resource ->
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(resource.title, color = Color(0xFFF4F1E8), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                                Text(
+                                    if (resource.currentCurriculumEdition) "CURRENT CURRICULUM SOURCE"
+                                    else "MINISTRY ARCHIVE SOURCE · EDITION CHECK REQUIRED",
+                                    color = if (resource.currentCurriculumEdition) Color(0xFF8FD3A8) else Color(0xFFE6C879),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(resource.sourceNote, color = Color(0xFFB7C8BE), fontSize = 11.sp)
+                                if (resource.chapters.isNotEmpty()) {
+                                    Text("CHAPTER OUTLINE", color = Color(0xFFD6A63D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    resource.chapters.forEach { chapter ->
+                                        Text(
+                                            "Unit ${chapter.number} · ${chapter.title} · p. ${chapter.firstPage}",
+                                            color = Color(0xFFF4F1E8), fontSize = 12.sp
+                                        )
+                                    }
+                                }
+                                TextButton(onClick = {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(resource.pdfUrl)))
+                                }) {
+                                    Text("Open Grade $grade textbook PDF", color = Color(0xFFD6A63D))
+                                }
+                            }
                         }
                     }
                     TextButton(onClick = {

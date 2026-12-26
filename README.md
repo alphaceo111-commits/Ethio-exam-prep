@@ -41,7 +41,7 @@ Built with Kotlin, Jetpack Compose and Material 3.
 
 - Real account registration/login and account recovery.
 - Supabase project connection, live database migrations and cloud progress sync.
-- Verified Grade 9–12 textbook PDFs, chapter content and curriculum-aligned lessons.
+- Verified Grade 9–12 textbook PDFs, chapter content and curriculum-aligned lessons. A source catalogue now links to a limited set of Ministry-hosted/regionally hosted books and shows verified English chapter outlines for Grades 9 and 10; older 2020 archive PDFs are marked edition-check-required.
 - A sufficiently comprehensive, reviewed practice-question bank for every listed subject.
 - Verified official past examination papers and answer keys through 2018 EC.
 - Admin content-management workflow and moderation.
