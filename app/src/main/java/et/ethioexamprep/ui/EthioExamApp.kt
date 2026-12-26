@@ -31,7 +31,7 @@ import et.ethioexamprep.data.PracticeQuestion
 import et.ethioexamprep.data.Stream
 import et.ethioexamprep.data.StudyCatalog
 
-private enum class Tab(val label: String) { HOME("Home"), SUBJECTS("Subjects"), PRACTICE("Practice"), PAPERS("Papers"), PROFILE("Profile") }
+private enum class Tab(val label: String) { HOME("Home"), SUBJECTS("Subjects"), PRACTICE("Practice"), MOCK("Mock Exam"), PAPERS("Papers"), PROFILE("Profile") }
 
 @Composable
 fun EthioExamApp() {
@@ -58,6 +58,7 @@ fun EthioExamApp() {
             Tab.HOME -> HomeScreen(padding, onSubjects = { tab = Tab.SUBJECTS }, onPapers = { tab = Tab.PAPERS }, onPractice = { tab = Tab.PRACTICE })
             Tab.SUBJECTS -> SubjectsScreen(padding, selectedStream, { selectedStream = it }, selectedSubject, { selectedSubject = it }, { tab = Tab.PRACTICE })
             Tab.PRACTICE -> PracticeScreen(padding, selectedSubject)
+            Tab.MOCK -> MockExamScreen()
             Tab.PAPERS -> PapersScreen(padding)
             Tab.PROFILE -> ProfileScreen(padding)
         }
