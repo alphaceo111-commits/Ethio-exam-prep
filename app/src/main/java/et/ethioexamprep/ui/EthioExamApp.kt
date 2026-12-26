@@ -39,6 +39,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -105,7 +106,7 @@ fun EthioExamApp(
                                     Tab.PROFILE -> Icons.Filled.Person
                                     Tab.STUDY -> Icons.Filled.AutoStories
                                 }
-                                Icon(navIcon, contentDescription = item.label, tint = if (tab == item) Color(0xFFD6A63D) else Color(0xFF5E6D88), modifier = Modifier.size(22.dp))
+                                Icon(navIcon, contentDescription = item.label, tint = if (tab == item) Color(0xFFFFD76B) else Color(0xFFD8E4FF), modifier = Modifier.size(22.dp))
                             }
                         },
                         label = {
@@ -115,6 +116,13 @@ fun EthioExamApp(
                                 fontWeight = if (item == Tab.STUDY) FontWeight.Bold else FontWeight.Medium
                             )
                         },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Color(0xFFFFD76B),
+                            selectedTextColor = Color.White,
+                            unselectedIconColor = Color(0xFFD8E4FF),
+                            unselectedTextColor = Color(0xFFD8E4FF),
+                            indicatorColor = Color(0xFF173F98)
+                        ),
                         alwaysShowLabel = true
                     )
                 }
@@ -151,8 +159,8 @@ private fun HomeScreen(padding: PaddingValues, onSubjects: () -> Unit, onPapers:
         Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF0B2D78)), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.padding(20.dp)) {
                 Text("GRADE 12", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold)
-                Text("Build confidence one lesson at a time.", color = Color(0xFF13264D), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 10.dp))
-                Text("Choose your stream and start studying.", color = Color(0xFF5E6D88))
+                Text("Build confidence one lesson at a time.", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 10.dp))
+                Text("Choose your stream and start studying.", color = Color(0xFFD8E4FF))
                 Button(onClick = onSubjects, modifier = Modifier.padding(top = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))) { Text("Explore subjects") }
             }
         }
@@ -707,7 +715,7 @@ private fun StudyScreen(
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (selected) Color(0xFF2455C6) else Color(0xFFFFFFFF),
+                                            containerColor = if (selected) Color(0xFFD6A63D) else Color(0xFFE9EEFA),
                                             contentColor = Color(0xFF13264D)
                                         ),
                                         contentPadding = PaddingValues(vertical = 10.dp, horizontal = 8.dp)
