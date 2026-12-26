@@ -17,6 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: https://dsuxcwhybfqonpitpbun.supabase.co
+      SUPABASE_ANON_KEY: sb_publishable_zMJq-oEyMGuxgy60YmRO9A_6AhDPlpI
     timeout-minutes: 30
     steps:
       - name: Checkout
