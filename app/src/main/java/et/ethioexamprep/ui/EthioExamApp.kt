@@ -60,7 +60,7 @@ import et.ethioexamprep.data.Stream
 import et.ethioexamprep.data.StudyCatalog
 import et.ethioexamprep.data.TextbookCatalog
 
-private enum class Tab(val label: String) { PRACTICE("Practice"), MOCK("Mock Exam"), STUDY("Study"), PROGRESS("Progress"), PROFILE("Profile") }
+private enum class Tab(val label: String) { PROFILE("Profile"), MISSION("Mission"), STUDY("Study"), EXAM("Exam"), LEARN("Learn") }
 
 @Composable
 fun EthioExamApp(
@@ -84,7 +84,7 @@ fun EthioExamApp(
                         selected = tab == item,
                         onClick = {
                             tab = item
-                            if (item == Tab.PRACTICE) practiceSubject = null
+                            if (item == Tab.LEARN || item == Tab.STUDY) practiceSubject = null
                         },
                         icon = {
                             if (item == Tab.STUDY) {
@@ -96,11 +96,11 @@ fun EthioExamApp(
                                 }
                             } else {
                                 val navIcon = when (item) {
-                                    Tab.PRACTICE -> Icons.Filled.Quiz
-                                    Tab.MOCK -> Icons.Filled.Timer
-                                    Tab.PROGRESS -> Icons.Filled.Insights
                                     Tab.PROFILE -> Icons.Filled.Person
+                                    Tab.MISSION -> Icons.Filled.Insights
                                     Tab.STUDY -> Icons.Filled.AutoStories
+                                    Tab.EXAM -> Icons.Filled.Timer
+                                    Tab.LEARN -> Icons.Filled.Quiz
                                 }
                                 Icon(navIcon, contentDescription = item.label, tint = if (tab == item) Color(0xFFD6A63D) else Color(0xFFCBD9F5), modifier = Modifier.size(22.dp))
                             }
@@ -120,19 +120,20 @@ fun EthioExamApp(
         containerColor = Color(0xFF071B4A)
     ) { padding ->
         when (tab) {
-            Tab.PRACTICE -> PracticeScreen(padding, practiceSubject)
-            Tab.MOCK -> MockExamHubScreen(padding)
+            Tab.PROFILE -> ProfileScreen(padding, isPasswordRecovery, authRepository, authSessionVersion, authCallbackError)
+            Tab.MISSION -> MissionScreen(
+                padding = padding,
+                onPractice = { subject -> practiceSubject = subject; tab = Tab.STUDY },
+                onLearn = { tab = Tab.LEARN }
+            )
             Tab.STUDY -> StudyScreen(
                 padding = padding,
-                onPracticeSubject = { subject ->
-                    practiceSubject = subject
-                    tab = Tab.PRACTICE
-                },
+                onPracticeSubject = { subject -> practiceSubject = subject; tab = Tab.STUDY },
                 onProfile = { tab = Tab.PROFILE },
-                onExamCenter = { tab = Tab.MOCK }
+                onExamCenter = { tab = Tab.EXAM }
             )
-            Tab.PROGRESS -> ProgressScreen(padding)
-            Tab.PROFILE -> ProfileScreen(padding, isPasswordRecovery, authRepository, authSessionVersion, authCallbackError)
+            Tab.EXAM -> MockExamHubScreen(padding)
+            Tab.LEARN -> LearnScreen(padding)
         }
     }
 }
@@ -851,6 +852,87 @@ private fun StudyScreen(
         }
     }
 }
+@Composable
+private fun MissionScreen(padding: PaddingValues, onPractice: (String) -> Unit, onLearn: () -> Unit) {
+    var grade by remember { mutableIntStateOf(12) }
+    var stream by remember { mutableStateOf(Stream.NATURAL) }
+    val subjects = StudyCatalog.subjectsFor(grade, stream)
+    val questionCounts = remember { PracticeBank.questions.groupingBy { it.subject }.eachCount() }
+    Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("YOUR LEARNING MISSION", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+        Text("One focused step at a time.", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
+        Text("Choose your current grade. Progress is counted only when you actually study or complete practice.", color = Color(0xFFCBD9F5), fontSize = 13.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (9..12).forEach { value ->
+                Button(onClick = { grade = value }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = if (grade == value) Color(0xFFD6A63D) else Color(0xFF123F9E), contentColor = if (grade == value) Color(0xFF071B4A) else Color.White), contentPadding = PaddingValues(vertical = 10.dp, horizontal = 2.dp)) { Text("$value", fontWeight = FontWeight.Bold) }
+            }
+        }
+        if (grade >= 11) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Stream.entries.forEach { item -> Button(onClick = { stream = item }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (stream == item) Color(0xFF456B58) else Color(0xFF123F9E))) { Text(item.title, fontSize = 11.sp) } }
+            }
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF0B2D78)), shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("GRADE $grade MISSION PATH", color = Color(0xFFE6C879), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(when (grade) { 9 -> "Build strong foundations"; 10 -> "Strengthen core knowledge"; 11 -> "Develop advanced understanding"; else -> "Prepare for university entrance" }, color = Color(0xFFF4F1E8), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("Learn from available textbook sources, practise reviewed questions, then revisit mistakes.", color = Color(0xFFCBD9F5), fontSize = 13.sp)
+            }
+        }
+        listOf("01  Learn" to "Open an available textbook source.", "02  Practise" to "Answer original practice questions where a reviewed set exists.", "03  Review" to "Revisit saved and incorrectly answered questions.", "04  Assess" to "Use the exam center for timed mock examinations.").forEach { (title, description) ->
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)), shape = RoundedCornerShape(15.dp)) { Column(Modifier.padding(14.dp)) { Text(title, color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold); Text(description, color = Color(0xFFCBD9F5), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp)) } }
+        }
+        Text("SUBJECT MISSIONS", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+        subjects.forEach { subject ->
+            val count = questionCounts[subject] ?: 0
+            Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)), shape = RoundedCornerShape(15.dp), onClick = { onPractice(subject) }) {
+                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { Text(subject, color = Color(0xFFF4F1E8), fontWeight = FontWeight.SemiBold); Text(if (count > 0) "$count original practice questions available" else "Open Learn to check available textbook sources", color = Color(0xFFCBD9F5), fontSize = 11.sp) }
+                    Text("›", color = Color(0xFFD6A63D), fontSize = 26.sp)
+                }
+            }
+        }
+        Button(onClick = onLearn, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))) { Text("Open Learn library", fontWeight = FontWeight.Bold) }
+    }
+}
+
+@Composable
+private fun LearnScreen(padding: PaddingValues) {
+    val context = LocalContext.current
+    var grade by remember { mutableIntStateOf(12) }
+    var stream by remember { mutableStateOf(Stream.NATURAL) }
+    var selectedSubject by remember { mutableStateOf<String?>(null) }
+    val subjects = StudyCatalog.subjectsFor(grade, stream)
+    val resources = selectedSubject?.let { TextbookCatalog.resourcesFor(grade, it) }.orEmpty()
+    LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Text("LEARN LIBRARY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp); Text("Textbooks and study materials", color = Color(0xFFF4F1E8), fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp)); Text("Browse catalogued education sources. Older archive editions are marked for checking.", color = Color(0xFFCBD9F5), fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp)) }
+        item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { (9..12).forEach { value -> Button(onClick = { grade = value; selectedSubject = null }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = if (grade == value) Color(0xFFD6A63D) else Color(0xFF123F9E), contentColor = if (grade == value) Color(0xFF071B4A) else Color.White), contentPadding = PaddingValues(vertical = 10.dp, horizontal = 2.dp)) { Text("$value", fontWeight = FontWeight.Bold) } } } }
+        if (grade >= 11) item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Stream.entries.forEach { item -> Button(onClick = { stream = item; selectedSubject = null }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (stream == item) Color(0xFF456B58) else Color(0xFF123F9E))) { Text(item.title, fontSize = 11.sp) } } } }
+        if (selectedSubject == null) {
+            item { Text("CHOOSE A SUBJECT", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+            items(subjects) { subject ->
+                val count = TextbookCatalog.resourcesFor(grade, subject).size
+                Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)), shape = RoundedCornerShape(15.dp), onClick = { selectedSubject = subject }) { Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(subject, color = Color(0xFFF4F1E8), fontWeight = FontWeight.SemiBold); Text(if (count > 0) "$count textbook source(s) catalogued" else "No textbook source catalogued yet", color = Color(0xFFCBD9F5), fontSize = 11.sp) }; Text("›", color = Color(0xFFD6A63D), fontSize = 26.sp) } }
+            }
+        } else {
+            item { TextButton(onClick = { selectedSubject = null }) { Text("‹  All subjects", color = Color(0xFFD6A63D)) }; Text("GRADE $grade", color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold); Text(selectedSubject!!, color = Color(0xFFF4F1E8), fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+            if (resources.isEmpty()) item { Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)), shape = RoundedCornerShape(16.dp)) { Text("No textbook link is catalogued for this grade and subject yet. No substitute book is shown.", color = Color(0xFFCBD9F5), modifier = Modifier.padding(16.dp), fontSize = 13.sp) } }
+            items(resources) { resource ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)), shape = RoundedCornerShape(16.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(resource.title, color = Color(0xFFF4F1E8), fontWeight = FontWeight.SemiBold)
+                        Text(if (resource.currentCurriculumEdition) "CURRENT EDITION SOURCE" else "ARCHIVE EDITION · CHECK WITH YOUR SCHOOL", color = if (resource.currentCurriculumEdition) Color(0xFF72D6B0) else Color(0xFFE6C879), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(resource.sourceNote, color = Color(0xFFCBD9F5), fontSize = 11.sp)
+                        resource.chapters.forEach { chapter -> TextButton(onClick = { val uri = Uri.parse(resource.pdfUrl).buildUpon().fragment("page=${chapter.firstPage}").build(); context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }) { Text("Unit ${chapter.number} · ${chapter.title} · p. ${chapter.firstPage}", color = Color(0xFFF4F1E8), fontSize = 12.sp) } }
+                        Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(resource.pdfUrl))) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))) { Text("Open textbook PDF") }
+                    }
+                }
+            }
+        }
+        item { Text("Video lessons will appear when an authorized lesson source is connected. No unverified videos are presented as official.", color = Color(0xFFCBD9F5), fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp)) }
+    }
+}
+
 @Composable
 private fun MockExamHubScreen(padding: PaddingValues) {
     var destination by remember { mutableStateOf("hub") }
