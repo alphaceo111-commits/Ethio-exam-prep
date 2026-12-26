@@ -48,7 +48,7 @@ Built with Kotlin, Jetpack Compose and Material 3.
 - Full Amharic and Afaan Oromoo localization.
 - Production release signing, release build workflow and device-level QA.
 
-Supabase migration SQL is committed under `supabase/migrations`, but it has **not** been applied to a live Supabase project. The Android app does not yet connect to Supabase. Do not treat the migrations or local SQLite account/progress data as cloud authentication or synchronization.
+Supabase Auth and PostgREST client code is present, and the app reads `SUPABASE_URL` plus `SUPABASE_ANON_KEY` from Gradle properties or environment variables at build time. The SQL migrations are committed under `supabase/migrations`, but they have **not** been applied to a live Supabase project and no live project credentials are available in this repository. Therefore live registration, email delivery, recovery links, cloud sync, row-level-security behavior and cross-device merging remain unverified. Do not place a service-role key in the Android app. Until the live project is configured and tested, local SQLite remains the reliable store.
 
 ## Android project and verification
 
