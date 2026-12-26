@@ -19,7 +19,7 @@ object PracticeBank {
         if (questionCount <= 0 || questions.isEmpty()) return emptyList()
 
         val remainingBySubject = questions.groupBy { it.subject }
-            .mapValues { (_, items) -> items.shuffled(random).toMutableList() }
+            .mapValues { entry -> entry.value.shuffled(random).toMutableList() }
         val selected = mutableListOf<PracticeQuestion>()
 
         remainingBySubject.keys.shuffled(random).forEach { subject ->
