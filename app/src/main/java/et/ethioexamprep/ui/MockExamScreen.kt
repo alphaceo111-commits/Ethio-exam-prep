@@ -32,11 +32,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import et.ethioexamprep.data.PracticeBank
+import et.ethioexamprep.data.LocalStudyStore
 import kotlinx.coroutines.delay
 
 private val examGreen = Color(0xFF123D31)
@@ -46,6 +48,10 @@ private val examMuted = Color(0xFFB7C8BE)
 
 @Composable
 fun MockExamScreen(scaffoldPadding: PaddingValues) {
+    val context = LocalContext.current
+    val studyStore = remember(context) { LocalStudyStore(context) }
+    val savedQuestions = remember(context) { mutableStateListOf<String>().apply { addAll(studyStore.bookmarkedQuestionIds()) } }
+    var didPersist by remember { mutableStateOf(false) }
     val questions = remember { PracticeBank.questions.shuffled().take(8) }
     val answers = remember { mutableStateListOf<Int>().apply { repeat(questions.size) { add(-1) } } }
     val flagged = remember { mutableStateListOf<Boolean>().apply { repeat(questions.size) { add(false) } } }
@@ -57,6 +63,16 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
     val question = questions[index]
     val correctCount = questions.indices.count { answers[it] == questions[it].answerIndex }
     val answeredCount = answers.count { it >= 0 }
+
+    LaunchedEffect(submitted) {
+        if (submitted && !didPersist) {
+            questions.forEachIndexed { qIndex, item ->
+                if (answers[qIndex] >= 0) studyStore.recordQuestionResult(item.id, answers[qIndex], answers[qIndex] == item.answerIndex)
+            }
+            studyStore.recordAttempt("mock_exam", "Mixed subjects", questions.size, correctCount)
+            didPersist = true
+        }
+    }
 
     LaunchedEffect(started, submitted) {
         while (started && !submitted && remaining > 0) {
@@ -143,6 +159,15 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
                     Text(if (flagged[index]) "Remove flag" else "Flag for review", color = examGold)
                 }
                 TextButton(onClick = { answers[index] = -1 }) { Text("Clear answer", color = examMuted) }
+                TextButton(onClick = {
+                    if (savedQuestions.contains(question.id)) {
+                        savedQuestions.remove(question.id)
+                        studyStore.setBookmarked(question.id, false)
+                    } else {
+                        savedQuestions.add(question.id)
+                        studyStore.setBookmarked(question.id, true)
+                    }
+                }) { Text(if (savedQuestions.contains(question.id)) "Saved" else "Save", color = examGold) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { if (index > 0) index-- }, modifier = Modifier.weight(1f), enabled = index > 0) { Text("Previous") }
