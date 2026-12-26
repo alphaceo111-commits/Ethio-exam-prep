@@ -21,6 +21,18 @@ fun remainingExamSeconds(deadlineAtEpochMillis: Long, nowMillis: Long): Int =
     if (deadlineAtEpochMillis <= 0L) 0
     else ceil((deadlineAtEpochMillis - nowMillis).coerceAtLeast(0L) / 1_000.0).toInt()
 
+data class ExamAttempt(
+    val id: Long,
+    val mode: String,
+    val subject: String,
+    val questionCount: Int,
+    val correctCount: Int,
+    val completedAt: Long
+) {
+    val scorePercent: Int
+        get() = if (questionCount <= 0) 0 else (correctCount * 100) / questionCount
+}
+
 data class LearningStats(
     val attempts: Int,
     val questionsAnswered: Int,
@@ -145,6 +157,28 @@ class LocalStudyStore(context: Context) :
         }
         writableDatabase.insert("exam_attempts", null, values)
     }
+
+    @Synchronized
+    fun recentAttempts(limit: Int = 8): List<ExamAttempt> =
+        readableDatabase.query(
+            "exam_attempts",
+            arrayOf("id", "mode", "subject", "question_count", "correct_count", "completed_at"),
+            null, null, null, null, "completed_at DESC, id DESC",
+            limit.coerceIn(1, 50).toString()
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) add(
+                    ExamAttempt(
+                        id = cursor.getLong(0),
+                        mode = cursor.getString(1),
+                        subject = cursor.getString(2),
+                        questionCount = cursor.getInt(3),
+                        correctCount = cursor.getInt(4),
+                        completedAt = cursor.getLong(5)
+                    )
+                )
+            }
+        }
 
     @Synchronized
     fun stats(): LearningStats {
