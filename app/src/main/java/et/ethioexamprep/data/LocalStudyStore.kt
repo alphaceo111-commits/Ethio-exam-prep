@@ -243,14 +243,15 @@ class LocalStudyStore(context: Context) :
                     val attempts: Int,
                     val correct: Int,
                     val bookmarked: Int,
-                    val bookmarkUpdatedAt: Long
+                    val bookmarkUpdatedAt: Long,
+                    val updatedAt: Long
                 )
                 val existing = db.query(
-                    "question_progress", arrayOf("attempts", "correct", "bookmarked", "bookmark_updated_at"),
+                    "question_progress", arrayOf("attempts", "correct", "bookmarked", "bookmark_updated_at", "updated_at"),
                     "question_id = ?", arrayOf(event.questionId), null, null, null
                 ).use { cursor ->
                     if (cursor.moveToFirst()) ExistingProgress(
-                        cursor.getInt(0), cursor.getInt(1), cursor.getInt(2), cursor.getLong(3)
+                        cursor.getInt(0), cursor.getInt(1), cursor.getInt(2), cursor.getLong(3), cursor.getLong(4)
                     ) else null
                 }
                 val progress = ContentValues().apply {
@@ -261,7 +262,7 @@ class LocalStudyStore(context: Context) :
                     put("last_answer", event.selectedAnswer)
                     put("bookmarked", existing?.bookmarked ?: 0)
                     put("bookmark_updated_at", existing?.bookmarkUpdatedAt ?: 0L)
-                    put("updated_at", maxOf(existing?.let { event.occurredAtMillis.coerceAtMost(System.currentTimeMillis()) } ?: event.occurredAtMillis, event.occurredAtMillis))
+                    put("updated_at", maxOf(existing?.updatedAt ?: 0L, event.occurredAtMillis))
                 }
                 db.insertWithOnConflict(
                     "question_progress", null, progress, SQLiteDatabase.CONFLICT_REPLACE
