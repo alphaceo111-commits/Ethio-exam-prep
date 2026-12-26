@@ -28,7 +28,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
-    kotlinOptions { jvmTarget = "17" }
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
+    }
 }
 
 dependencies {
@@ -47,7 +51,7 @@ dependencies {
         }
     }
     implementation(platform("androidx.compose:compose-bom:2025.10.00"))
-    implementation("io.github.jan-tennert.supabase:auth-kt:3.5.0")
+    implementation("io.github.jan-tennert.supabase:auth-kt:3.8.0")
     implementation("io.ktor:ktor-client-android:3.4.2")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("androidx.activity:activity-compose:1.11.0")
