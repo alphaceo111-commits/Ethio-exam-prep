@@ -190,10 +190,11 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
     var chosen by remember(preferredSubject, questionIndex) { mutableIntStateOf(-1) }
     var finished by remember(preferredSubject) { mutableStateOf(false) }
     var score by remember(preferredSubject) { mutableIntStateOf(0) }
+    var practiceRound by remember(preferredSubject) { mutableIntStateOf(0) }
     val question = available.getOrNull(questionIndex) ?: PracticeBank.questions.first()
     var saved by remember(question.id) { mutableStateOf(studyStore.bookmarkedQuestionIds().contains(question.id)) }
-    var resultRecorded by remember(question.id) { mutableStateOf(false) }
-    LaunchedEffect(question.id, chosen) {
+    var resultRecorded by remember(question.id, practiceRound) { mutableStateOf(false) }
+    LaunchedEffect(question.id, chosen, practiceRound) {
         if (chosen >= 0 && !resultRecorded) {
             studyStore.recordQuestionResult(question.id, chosen, chosen == question.answerIndex)
             resultRecorded = true
@@ -221,7 +222,7 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
             Spacer(Modifier.height(28.dp))
             Text("Practice complete", color = Color(0xFFF4F1E8), fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Text("Your score: $score / ${available.size}", color = Color(0xFFD6A63D), fontSize = 22.sp, modifier = Modifier.padding(top = 12.dp))
-            Button(onClick = { questionIndex = 0; chosen = -1; score = 0; finished = false }, modifier = Modifier.padding(top = 20.dp)) { Text("Try again") }
+            Button(onClick = { practiceRound++; questionIndex = 0; chosen = -1; score = 0; finished = false }, modifier = Modifier.padding(top = 20.dp)) { Text("Try again") }
         } else {
             Text("Question ${questionIndex + 1} of ${available.size}", color = Color(0xFFB7C8BE), modifier = Modifier.padding(vertical = 12.dp))
             Text(question.prompt, color = Color(0xFFF4F1E8), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
