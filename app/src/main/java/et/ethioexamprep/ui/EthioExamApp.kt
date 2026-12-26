@@ -327,44 +327,183 @@ private fun StudyScreen(padding: PaddingValues) {
     var selectedSubject by remember { mutableStateOf<String?>(null) }
     val subjects = StudyCatalog.subjectsFor(grade, stream)
 
-    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
-        Text("YOUR STUDY SPACE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-        if (selectedSubject == null) {
-            Text("Choose your grade", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (9..12).forEach { value ->
-                    Button(onClick = { grade = value; selectedSubject = null }, colors = ButtonDefaults.buttonColors(containerColor = if (grade == value) Color(0xFFD6A63D) else Color(0xFF30463C), contentColor = if (grade == value) Color(0xFF18221F) else Color.White), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp)) { Text("Grade $value", fontSize = 12.sp) }
-                }
-            }
-            if (grade >= 11) {
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Stream.entries.forEach { item ->
-                        Button(onClick = { stream = item }, colors = ButtonDefaults.buttonColors(containerColor = if (stream == item) Color(0xFF456B58) else Color(0xFF30463C), contentColor = Color.White)) { Text(item.title, fontSize = 11.sp) }
+    if (selectedSubject == null) {
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                            Box(
+                                modifier = Modifier.size(46.dp).background(Color(0xFFD6A63D), RoundedCornerShape(15.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("E", color = Color(0xFF123D31), fontSize = 27.sp, fontWeight = FontWeight.Black)
+                            }
+                            Column {
+                                Text("ETHIO EXAM PREP", color = Color(0xFFF4F1E8), fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                                Text("LEARN • PRACTISE • ACHIEVE", color = Color(0xFFB7C8BE), fontSize = 9.sp, letterSpacing = 1.2.sp)
+                            }
+                        }
+                        Box(
+                            modifier = Modifier.size(42.dp).background(Color(0xFF24332D), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Filled.Person, contentDescription = "Student profile", tint = Color(0xFFD6A63D))
+                        }
                     }
                 }
-            }
-            Text(if (grade >= 11) "${stream.title} · Grade $grade" else "Grade $grade curriculum", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp, bottom = 10.dp))
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("WELCOME TO YOUR STUDY SPACE", color = Color(0xFFD6A63D), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+                        Text("Your future is
+worth preparing for.", color = Color(0xFFF4F1E8), fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
+                        Text("Build confidence with focused learning and exam practice.", color = Color(0xFFB7C8BE), fontSize = 14.sp)
+                    }
+                }
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF123D31)),
+                        shape = RoundedCornerShape(24.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("YOUR EXAM JOURNEY", color = Color(0xFFE6C879), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+                            Text("Prepare smarter.
+Go further.", color = Color(0xFFF4F1E8), fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold)
+                            Text("Choose your grade, explore your subjects and keep moving toward your goal.", color = Color(0xFFD4E0D8), fontSize = 13.sp)
+                            Button(
+                                onClick = { selectedSubject = subjects.firstOrNull() },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F)),
+                                shape = RoundedCornerShape(13.dp)
+                            ) {
+                                Text("Continue learning", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("SELECT YOUR GRADE", color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (9..12).forEach { value ->
+                                val selected = grade == value
+                                Button(
+                                    onClick = { grade = value; selectedSubject = null },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(13.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (selected) Color(0xFFD6A63D) else Color(0xFF24332D),
+                                        contentColor = if (selected) Color(0xFF18221F) else Color(0xFFF4F1E8)
+                                    ),
+                                    contentPadding = PaddingValues(vertical = 12.dp, horizontal = 4.dp)
+                                ) {
+                                    Text("$value", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                        Text(
+                            if (grade >= 11) "Choose your academic stream" else "General secondary curriculum",
+                            color = Color(0xFFB7C8BE), fontSize = 12.sp
+                        )
+                        if (grade >= 11) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Stream.entries.forEach { item ->
+                                    val selected = stream == item
+                                    Button(
+                                        onClick = { stream = item },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (selected) Color(0xFF456B58) else Color(0xFF24332D),
+                                            contentColor = Color(0xFFF4F1E8)
+                                        ),
+                                        contentPadding = PaddingValues(vertical = 10.dp, horizontal = 8.dp)
+                                    ) {
+                                        Text(item.title, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("Explore your subjects", color = Color(0xFFF4F1E8), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text(if (grade >= 11) "${stream.title} • Grade $grade" else "Grade $grade", color = Color(0xFFB7C8BE), fontSize = 12.sp)
+                        }
+                        Text("${subjects.size} subjects", color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
                 items(subjects) { subject ->
-                    ActionCard(subject, "Open the Grade $grade textbook and learning materials.", { selectedSubject = subject })
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)),
+                        shape = RoundedCornerShape(17.dp),
+                        onClick = { selectedSubject = subject }
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 17.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(13.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.size(42.dp).background(Color(0xFF30463C), RoundedCornerShape(13.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(subject.take(1), color = Color(0xFFD6A63D), fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(subject, color = Color(0xFFF4F1E8), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Text("View learning materials and practice", color = Color(0xFFB7C8BE), fontSize = 11.sp)
+                            }
+                            Text("›", color = Color(0xFFD6A63D), fontSize = 27.sp, fontWeight = FontWeight.Light)
+                        }
+                    }
+                }
+                item {
+                    Text(
+                        "Study materials are added only when verified source content is available.",
+                        color = Color(0xFF8FA197), fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp)
+                    )
                 }
             }
-        } else {
-            Text(selectedSubject!!, color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
-            Text("Grade $grade · ${if (grade >= 11) stream.title else "General curriculum"}", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 5.dp))
-            Card(modifier = Modifier.fillMaxWidth().padding(top = 18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(18.dp)) {
-                Column(Modifier.padding(18.dp)) {
-                    Text("TEXTBOOK LIBRARY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                    Text("The textbook file and verified chapter content for this subject have not yet been added to this project build.", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 10.dp))
-                    Text("This screen will display the original textbook, chapter list, notes and exercises when verified source materials are imported.", color = Color(0xFFB7C8BE), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+        }
+    } else {
+        Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+            TextButton(onClick = { selectedSubject = null }) { Text("‹  Back to study space", color = Color(0xFFD6A63D)) }
+            Text("GRADE $grade", color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Text(selectedSubject!!, color = Color(0xFFF4F1E8), fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+            Text(if (grade >= 11) stream.title else "General curriculum", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 5.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("TEXTBOOK & CHAPTER LIBRARY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.sp)
+                    Text("Your learning materials belong here.", color = Color(0xFFF4F1E8), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "The verified textbook file and chapter content for this subject have not yet been added to this project build. Original source materials will be shown here when they are reviewed and imported.",
+                        color = Color(0xFFB7C8BE), fontSize = 13.sp
+                    )
                 }
             }
-            Button(onClick = { selectedSubject = null }, modifier = Modifier.padding(top = 16.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))) { Text("Back to subjects") }
         }
     }
 }
-
 @Composable
 private fun MockExamHubScreen(padding: PaddingValues) {
     var destination by remember { mutableStateOf("hub") }
