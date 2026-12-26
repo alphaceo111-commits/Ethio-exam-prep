@@ -58,6 +58,19 @@ class StudyCatalogTest {
     }
 
     @Test
+    fun everyOriginalPracticeQuestionHasAUniqueIdAndValidAnswer() {
+        val questions = PracticeBank.questions
+        assertTrue("Question bank should not be empty", questions.isNotEmpty())
+        assertEquals(questions.size, questions.map { it.id }.toSet().size)
+        questions.forEach { question ->
+            assertTrue("Missing prompt: ${question.id}", question.prompt.isNotBlank())
+            assertTrue("Missing explanation: ${question.id}", question.explanation.isNotBlank())
+            assertTrue("Invalid answer index: ${question.id}", question.answerIndex in question.choices.indices)
+            assertTrue("Too few choices: ${question.id}", question.choices.size >= 4)
+        }
+    }
+
+    @Test
     fun balancedMockSelectionNeverDuplicatesQuestionsAcrossRandomSeeds() {
         for (seed in 0..100) {
             listOf(0, 1, 4, 8, PracticeBank.questions.size, PracticeBank.questions.size + 10).forEach { requested ->
