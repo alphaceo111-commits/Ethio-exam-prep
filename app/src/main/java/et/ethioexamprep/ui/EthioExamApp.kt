@@ -40,6 +40,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -665,7 +666,7 @@ private fun ProfileScreen(
                             }
                         },
                         enabled = !authBusy && auth.isConfigured() && email.isNotBlank() && password.isNotBlank() &&
-                            (!registering || (displayName.trim().length >= 2 && username.matches(Regex("^[a-zA-Z0-9_]{3,20}$")) && (gradeText.toIntOrNull() in 9..12)),
+                            (!registering || (displayName.trim().length >= 2 && username.matches(Regex("^[a-zA-Z0-9_]{3,20}$")) && (gradeText.toIntOrNull()?.let { it in 9..12 } == true))),
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))
                     ) {
