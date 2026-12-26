@@ -7,6 +7,7 @@ import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Email
 import io.github.jan.supabase.auth.handleDeeplinks
+import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.result.decodeList
@@ -88,6 +89,7 @@ class SupabaseAuthRepository {
     fun isSignedIn(): Boolean =
         configured && client!!.auth.currentSessionOrNull() != null
 
+    @OptIn(SupabaseInternal::class)
     fun handleDeepLink(
         intent: Intent,
         onSessionSuccess: () -> Unit = {},
