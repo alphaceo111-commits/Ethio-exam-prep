@@ -361,6 +361,13 @@ private fun ProfileScreen(padding: PaddingValues, isPasswordRecovery: Boolean) {
     var authMessage by remember { mutableStateOf("") }
     var signedInThisSession by remember { mutableStateOf(false) }
 
+    LaunchedEffect(auth) {
+        if (auth.isConfigured()) {
+            runCatching { auth.awaitSessionInitialization() }
+            signedInThisSession = auth.isSignedIn()
+        }
+    }
+
     if (showRevision) {
         SavedQuestionsScreen(padding) { showRevision = false }
     } else Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp)) {
