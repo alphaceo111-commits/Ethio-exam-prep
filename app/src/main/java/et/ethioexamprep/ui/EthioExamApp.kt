@@ -62,7 +62,11 @@ import et.ethioexamprep.data.StudyCatalog
 private enum class Tab(val label: String) { PRACTICE("Practice"), MOCK("Mock Exam"), STUDY("Study"), PROGRESS("Progress"), PROFILE("Profile") }
 
 @Composable
-fun EthioExamApp(isPasswordRecovery: Boolean = false) {
+fun EthioExamApp(
+    isPasswordRecovery: Boolean = false,
+    authRepository: SupabaseAuthRepository = SupabaseAuthRepository(),
+    authSessionVersion: Int = 0
+) {
     var tab by remember { mutableStateOf(if (isPasswordRecovery) Tab.PROFILE else Tab.STUDY) }
     var practiceSubject by remember { mutableStateOf<String?>(null) }
 
@@ -122,7 +126,7 @@ fun EthioExamApp(isPasswordRecovery: Boolean = false) {
                 onExamCenter = { tab = Tab.MOCK }
             )
             Tab.PROGRESS -> ProgressScreen(padding)
-            Tab.PROFILE -> ProfileScreen(padding, isPasswordRecovery)
+            Tab.PROFILE -> ProfileScreen(padding, isPasswordRecovery, authRepository, authSessionVersion)
         }
     }
 }
@@ -348,12 +352,16 @@ private fun PapersScreen(padding: PaddingValues) {
 }
 
 @Composable
-private fun ProfileScreen(padding: PaddingValues, isPasswordRecovery: Boolean) {
+private fun ProfileScreen(
+    padding: PaddingValues,
+    isPasswordRecovery: Boolean,
+    auth: SupabaseAuthRepository,
+    authSessionVersion: Int
+) {
     val context = LocalContext.current
     val store = remember(context) { LocalStudyStore(context) }
     val stats = remember(context) { store.stats() }
     val recentAttempts = remember(context) { store.recentAttempts(6) }
-    val auth = remember { SupabaseAuthRepository() }
     val scope = rememberCoroutineScope()
     var showRevision by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
@@ -364,7 +372,7 @@ private fun ProfileScreen(padding: PaddingValues, isPasswordRecovery: Boolean) {
     var authMessage by remember { mutableStateOf("") }
     var signedInThisSession by remember { mutableStateOf(false) }
 
-    LaunchedEffect(auth) {
+    LaunchedEffect(auth, authSessionVersion, isPasswordRecovery) {
         if (auth.isConfigured()) {
             runCatching { auth.awaitSessionInitialization() }
             signedInThisSession = auth.isSignedIn()
