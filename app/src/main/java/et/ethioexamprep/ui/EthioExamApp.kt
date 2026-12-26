@@ -33,7 +33,7 @@ import et.ethioexamprep.data.LocalStudyStore
 import et.ethioexamprep.data.Stream
 import et.ethioexamprep.data.StudyCatalog
 
-private enum class Tab(val label: String) { HOME("Home"), SUBJECTS("Subjects"), PRACTICE("Practice"), MOCK("Mock Exam"), PAPERS("Papers"), PROFILE("Profile") }
+private enum class Tab(val label: String) { HOME("Home"), SUBJECTS("Subjects"), PRACTICE("Practice"), MOCK("Mock Exam"), SAVED("Saved"), PAPERS("Papers"), PROFILE("Profile") }
 
 @Composable
 fun EthioExamApp() {
@@ -61,6 +61,7 @@ fun EthioExamApp() {
             Tab.SUBJECTS -> SubjectsScreen(padding, selectedStream, { selectedStream = it }, selectedSubject, { selectedSubject = it }, { tab = Tab.PRACTICE })
             Tab.PRACTICE -> PracticeScreen(padding, selectedSubject)
             Tab.MOCK -> MockExamScreen(padding)
+            Tab.SAVED -> SavedQuestionsScreen(padding)
             Tab.PAPERS -> PapersScreen(padding)
             Tab.PROFILE -> ProfileScreen(padding)
         }
@@ -138,6 +139,7 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
     var finished by remember(preferredSubject) { mutableStateOf(false) }
     var score by remember(preferredSubject) { mutableIntStateOf(0) }
     val question = available[questionIndex.coerceIn(0, available.lastIndex)]
+    var saved by remember(question.id) { mutableStateOf(studyStore.bookmarkedQuestionIds().contains(question.id)) }
 
     Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
         Text("PRACTICE MODE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -172,6 +174,7 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
                     Text("Not quite. Correct answer: ${question.choices[question.answerIndex]}", color = Color(0xFFFFC078), fontWeight = FontWeight.Bold)
                 }
                 Text(question.explanation, color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 6.dp))
+                Button(onClick = { saved = !saved; studyStore.setBookmarked(question.id, saved) }, modifier = Modifier.padding(top = 8.dp)) { Text(if (saved) "Remove bookmark" else "Save question") }
                 Button(
                     onClick = {
                         studyStore.recordQuestionResult(question.id, chosen, correct)
@@ -185,6 +188,54 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
                     modifier = Modifier.padding(top = 14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))
                 ) { Text(if (questionIndex == available.lastIndex) "Finish practice" else "Next question") }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun SavedQuestionsScreen(padding: PaddingValues) {
+    val context = LocalContext.current
+    val store = remember(context) { LocalStudyStore(context) }
+    var refresh by remember { mutableIntStateOf(0) }
+    val savedIds = remember(refresh) { store.bookmarkedQuestionIds() }
+    val incorrectIds = remember(refresh) { store.incorrectQuestionIds() }
+    val byId = PracticeBank.questions.associateBy { it.id }
+
+    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+        Text("Revision center", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
+        Text("Your saved questions and questions you have answered incorrectly.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 6.dp, bottom = 16.dp))
+        Text("BOOKMARKED", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+            items(savedIds.toList()) { id ->
+                val q = byId[id]
+                if (q != null) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D))) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                            Text(q.subject, color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(q.prompt, color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 4.dp))
+                            TextButton(onClick = { store.setBookmarked(id, false); refresh++ }) { Text("Remove bookmark", color = Color(0xFFD6A63D)) }
+                        }
+                    }
+                }
+            }
+            item {
+                Spacer(Modifier.height(10.dp))
+                Text("NEEDS REVISION", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            }
+            items(incorrectIds.toList()) { id ->
+                val q = byId[id]
+                if (q != null) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D))) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                            Text(q.subject, color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(q.prompt, color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 4.dp))
+                            Text("Correct answer: ${q.choices[q.answerIndex]}", color = Color(0xFF8FD3A8), modifier = Modifier.padding(top = 5.dp))
+                            Text(q.explanation, color = Color(0xFFB7C8BE), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
+                }
             }
         }
     }
