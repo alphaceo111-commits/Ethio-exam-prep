@@ -32,7 +32,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.13"
+          gradle-version: "9.8.2"
       - name: Validate signing secrets
         shell: bash
         run: |
@@ -50,6 +50,14 @@ jobs:
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/ethio-exam-prep-release.jks" >> "$GITHUB_ENV"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ethio-exam-prep-release.jks"
           test -s "$RUNNER_TEMP/ethio-exam-prep-release.jks"
+      - name: Run Android 15 emulator smoke tests before signing
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: gradle connectedDebugAndroidTest --stacktrace
       - name: Run unit tests and assemble signed release APK
         run: gradle testDebugUnitTest assembleRelease --stacktrace
       - name: Upload signed release APK
