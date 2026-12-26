@@ -382,8 +382,9 @@ private fun ProfileScreen(
 ) {
     val context = LocalContext.current
     val store = remember(context) { LocalStudyStore(context) }
-    val stats = remember(context) { store.stats() }
-    val recentAttempts = remember(context) { store.recentAttempts(6) }
+    var refreshProgress by remember { mutableIntStateOf(0) }
+    val stats = remember(context, refreshProgress) { store.stats() }
+    val recentAttempts = remember(context, refreshProgress) { store.recentAttempts(6) }
     val scope = rememberCoroutineScope()
     var showRevision by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
@@ -517,6 +518,7 @@ private fun ProfileScreen(
                             syncMessage = runCatching { auth.syncProgress(store) }
                                 .fold(
                                     onSuccess = { result ->
+                                        refreshProgress++
                                         "Synced ${result.uploaded} answers, ${result.bookmarksUploaded} bookmarks and ${result.examAttemptsUploaded} exam results; received ${result.downloaded} answers, ${result.bookmarksDownloaded} bookmarks and ${result.examAttemptsDownloaded} exam results."
                                     },
                                     onFailure = { it.message ?: "Progress sync failed. Your local progress is safe." }
