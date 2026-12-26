@@ -35,20 +35,21 @@ Built with Kotlin, Jetpack Compose and Material 3.
 - Mock-exam answer and absolute-deadline recovery after app interruption.
 - Local profile statistics, recent activity and revision center.
 - Ethiopian examination archive categories through 2018 EC; 2019 EC is marked coming soon.
-- Official papers and textbook content are not shown as available until verified files are imported.
+- Textbook source catalogue with verified 2022/2023 Ministry-published English, Physics, Citizenship Education, Economics and History titles where identified; older archive links are clearly marked as edition-check-required.
+- External Grade 12 paper listings for 2016–2018 EC are linked with provider-reported coverage counts; these are not represented as official Ministry/EAES documents or as papers imported into the app.
 
 ## Not yet complete — release blockers
 
-- Real account registration/login and account recovery.
-- Supabase project connection, live database migrations and cloud progress sync.
-- Verified Grade 9–12 textbook PDFs, chapter content and curriculum-aligned lessons. A source catalogue now links to a limited set of Ministry-hosted/regionally hosted books and shows verified English chapter outlines for Grades 9 and 10; older 2020 archive PDFs are marked edition-check-required.
-- A sufficiently comprehensive, reviewed practice-question bank for every listed subject.
-- Verified official past examination papers and answer keys through 2018 EC.
+- Live Supabase project configuration, applying migrations to that project, and end-to-end verification of registration, email confirmation, login, password recovery and sign-out.
+- Live cloud-sync verification across two or more real accounts/devices, including conflict/retry tests against Supabase RLS.
+- Complete current-edition Grade 9–12 textbook coverage and reviewed chapter content for every listed subject. The present catalogue is partial; only selected current 2022/2023 books have identified edition metadata, and older archive PDFs are marked edition-check-required.
+- A comprehensive, subject-expert-reviewed question bank for every grade, stream and listed subject. The current question set is only an original starter bank.
+- Original past-paper documents and answer keys checked against EAES/Ministry records and imported with source, year, subject and stream metadata. Current links are third-party provider listings, not official-paper verification.
 - Admin content-management workflow and moderation.
 - Full Amharic and Afaan Oromoo localization.
 - Production release signing, release build workflow and device-level QA.
 
-Supabase Auth and PostgREST client code is present, and the app reads `SUPABASE_URL` plus `SUPABASE_ANON_KEY` from Gradle properties or environment variables at build time. The SQL migrations are committed under `supabase/migrations`, but they have **not** been applied to a live Supabase project and no live project credentials are available in this repository. Therefore live registration, email delivery, recovery links, cloud sync, row-level-security behavior and cross-device merging remain unverified. Local history is currently single-account-per-device for sync safety; signing into a different account will not upload the first account’s local records. Do not place a service-role key in the Android app. Until the live project is configured and tested, local SQLite remains the reliable store.
+Supabase Auth screens and the Kotlin Auth/PostgREST adapter are implemented. The app reads `SUPABASE_URL` plus `SUPABASE_ANON_KEY` from Gradle properties or environment variables at build time. Cloud progress code synchronizes answer events, bookmarks and exam attempts; local writes and remote merges are transactional and protected against duplicate event replay. SQL migrations are committed under `supabase/migrations`, but they have **not** been applied to a live Supabase project and no live project credentials are available in this repository. Therefore email delivery, recovery links, live RLS policies, cross-device synchronization and server-side behavior remain unverified. Local history is currently single-account-per-device for sync safety; signing into a different account will not upload the first account’s local records. Do not place a service-role key in the Android app. Until the live project is configured and tested, local SQLite remains the reliable store.
 
 ## Android project and verification
 
@@ -58,7 +59,7 @@ Supabase Auth and PostgREST client code is present, and the app reads `SUPABASE_
 - Target SDK: 35
 - Java/Kotlin target: 17
 
-GitHub Actions runs Android unit tests and assembles a **debug APK** on pushes and pull requests. A separate tag-triggered signed-release workflow is defined, but it will run only after the four GitHub Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, the `SUPABASE_URL` repository variable and the `SUPABASE_ANON_KEY` secret are configured. The private keystore must never be committed to Git. No production-signed APK has been generated yet.
+GitHub Actions runs Android unit tests and assembles a **debug APK** on pushes and pull requests. Emulator smoke tests exercise app navigation and local/cloud-sync store behavior on Android API 30 and 35; hosted emulator startup has been intermittent and a passing emulator run does not replace physical-device QA. A separate tag-triggered signed-release workflow is defined, but it will run only after the four GitHub Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, the `SUPABASE_URL` repository variable and the `SUPABASE_ANON_KEY` secret are configured. The private keystore must never be committed to Git. No production-signed APK has been generated yet.
 
 ## Archive integrity
 
