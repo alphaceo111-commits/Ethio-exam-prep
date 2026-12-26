@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -99,10 +100,15 @@ fun EthioExamApp() {
         when (tab) {
             Tab.PRACTICE -> PracticeScreen(padding, practiceSubject)
             Tab.MOCK -> MockExamHubScreen(padding)
-            Tab.STUDY -> StudyScreen(padding) { subject ->
-                practiceSubject = subject
-                tab = Tab.PRACTICE
-            }
+            Tab.STUDY -> StudyScreen(
+                padding = padding,
+                onPracticeSubject = { subject ->
+                    practiceSubject = subject
+                    tab = Tab.PRACTICE
+                },
+                onProfile = { tab = Tab.PROFILE },
+                onExamCenter = { tab = Tab.MOCK }
+            )
             Tab.PROGRESS -> ProgressScreen(padding)
             Tab.PROFILE -> ProfileScreen(padding)
         }
@@ -346,7 +352,12 @@ private fun ProfileScreen(padding: PaddingValues) {
 
 
 @Composable
-private fun StudyScreen(padding: PaddingValues, onPracticeSubject: (String) -> Unit) {
+private fun StudyScreen(
+    padding: PaddingValues,
+    onPracticeSubject: (String) -> Unit,
+    onProfile: () -> Unit,
+    onExamCenter: () -> Unit
+) {
     var grade by remember { mutableIntStateOf(12) }
     var stream by remember { mutableStateOf(Stream.NATURAL) }
     var selectedSubject by remember { mutableStateOf<String?>(null) }
@@ -378,7 +389,7 @@ private fun StudyScreen(padding: PaddingValues, onPracticeSubject: (String) -> U
                             }
                         }
                         Box(
-                            modifier = Modifier.size(42.dp).background(Color(0xFF24332D), CircleShape),
+                            modifier = Modifier.size(42.dp).background(Color(0xFF24332D), CircleShape).clickable(onClick = onProfile),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(Icons.Filled.Person, contentDescription = "Student profile", tint = Color(0xFFD6A63D))
@@ -411,6 +422,13 @@ private fun StudyScreen(padding: PaddingValues, onPracticeSubject: (String) -> U
                             }
                         }
                     }
+                }
+                item {
+                    ActionCard(
+                        "Exam center & past papers",
+                        "Open timed mock examinations and the Ethiopian exam archive.",
+                        onExamCenter
+                    )
                 }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
