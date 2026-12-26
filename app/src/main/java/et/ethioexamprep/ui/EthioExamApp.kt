@@ -203,7 +203,7 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
             Spacer(Modifier.height(28.dp))
             Text("Practice complete", color = Color(0xFFF4F1E8), fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Text("Your score: $score / ${available.size}", color = Color(0xFFD6A63D), fontSize = 22.sp, modifier = Modifier.padding(top = 12.dp))
-            Button(onClick = { questionIndex = 0; score = 0; finished = false }, modifier = Modifier.padding(top = 20.dp)) { Text("Try again") }
+            Button(onClick = { questionIndex = 0; chosen = -1; score = 0; finished = false }, modifier = Modifier.padding(top = 20.dp)) { Text("Try again") }
         } else {
             Text("Question ${questionIndex + 1} of ${available.size}", color = Color(0xFFB7C8BE), modifier = Modifier.padding(vertical = 12.dp))
             Text(question.prompt, color = Color(0xFFF4F1E8), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
@@ -249,7 +249,7 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
 
 
 @Composable
-private fun SavedQuestionsScreen(padding: PaddingValues) {
+private fun SavedQuestionsScreen(padding: PaddingValues, onBack: () -> Unit) {
     val context = LocalContext.current
     val store = remember(context) { LocalStudyStore(context) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -258,6 +258,7 @@ private fun SavedQuestionsScreen(padding: PaddingValues) {
     val byId = PracticeBank.questions.associateBy { it.id }
 
     Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+        TextButton(onClick = onBack) { Text("‹  Back to profile", color = Color(0xFFD6A63D)) }
         Text("Revision center", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Text("Your saved questions and questions you have answered incorrectly.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 6.dp, bottom = 16.dp))
         Text("BOOKMARKED", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
@@ -325,7 +326,10 @@ private fun PapersScreen(padding: PaddingValues) {
 private fun ProfileScreen(padding: PaddingValues) {
     val context = LocalContext.current
     val stats = remember(context) { LocalStudyStore(context).stats() }
-    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+    var showRevision by remember { mutableStateOf(false) }
+    if (showRevision) {
+        SavedQuestionsScreen(padding) { showRevision = false }
+    } else Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
         Text("Your learning profile", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
         Text("Saved on this device", color = Color(0xFFD6A63D), fontWeight = FontWeight.SemiBold)
@@ -335,6 +339,7 @@ private fun ProfileScreen(padding: PaddingValues) {
         Text("Correct answers: ${stats.correctAnswers}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
         Text("Accuracy: ${stats.accuracyPercent}%", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
         Text("Bookmarked questions: ${stats.bookmarkedQuestions}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
+        ActionCard("Open revision center", "Review bookmarked questions and questions you answered incorrectly.", { showRevision = true })
         Text("Progress is stored locally on this device. Account sync is not connected yet.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp))
     }
 }
