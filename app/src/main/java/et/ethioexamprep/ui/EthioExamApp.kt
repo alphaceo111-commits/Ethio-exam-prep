@@ -436,8 +436,14 @@ private fun ProfileScreen(
                 contentScale = ContentScale.Fit
             )
             Column {
-                Text("Welcome back", color = Color(0xFF13264D), fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text("Your learning profile", color = Color(0xFF5E6D88), fontSize = 13.sp)
+                Text(
+                    if (isPasswordRecovery) "Reset your password" else if (signedInThisSession) "Your profile" else if (registering) "Create account" else "Welcome back",
+                    color = Color(0xFF13264D), fontSize = 24.sp, fontWeight = FontWeight.Bold
+                )
+                Text(
+                    if (signedInThisSession) "Your learning profile" else "Your study journey starts here",
+                    color = Color(0xFF5E6D88), fontSize = 13.sp
+                )
             }
         }
         if (!signedInThisSession) {
