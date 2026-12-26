@@ -36,6 +36,10 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import kotlinx.coroutines.launch
+import et.ethioexamprep.data.SupabaseAuthRepository
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
@@ -346,12 +350,111 @@ private fun ProfileScreen(padding: PaddingValues) {
     val store = remember(context) { LocalStudyStore(context) }
     val stats = remember(context) { store.stats() }
     val recentAttempts = remember(context) { store.recentAttempts(6) }
+    val auth = remember { SupabaseAuthRepository() }
+    val scope = rememberCoroutineScope()
     var showRevision by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var registering by remember { mutableStateOf(false) }
+    var authBusy by remember { mutableStateOf(false) }
+    var authMessage by remember { mutableStateOf("") }
+    var signedInThisSession by remember { mutableStateOf(false) }
+
     if (showRevision) {
         SavedQuestionsScreen(padding) { showRevision = false }
     } else Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp)) {
         Text("Your learning profile", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)),
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("YOUR ACCOUNT", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text(
+                    if (!auth.isConfigured()) "Cloud account service is not configured."
+                    else if (signedInThisSession) "Signed in for this session."
+                    else "Create an account or sign in to begin account-based study.",
+                    color = Color(0xFFF4F1E8), fontSize = 13.sp
+                )
+                if (!auth.isConfigured()) {
+                    Text(
+                        "Supabase project URL and public anon key are required. No demo account is created and your local study data remains on this device.",
+                        color = Color(0xFFB7C8BE), fontSize = 12.sp
+                    )
+                }
+                OutlinedTextField(
+                    value = email, onValueChange = { email = it },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text("Email address") }
+                )
+                OutlinedTextField(
+                    value = password, onValueChange = { password = it },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text("Password (minimum 8 characters)") },
+                    visualTransformation = PasswordVisualTransformation()
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                authBusy = true
+                                authMessage = ""
+                                authMessage = runCatching {
+                                    if (registering) auth.register(email, password) else auth.signIn(email, password)
+                                }.fold(
+                                    onSuccess = {
+                                        if (registering) "Registration request sent. Check your email for confirmation before signing in."
+                                        else { signedInThisSession = true; "Successfully signed in." }
+                                    },
+                                    onFailure = { it.message ?: "Account request failed. Please try again." }
+                                )
+                                authBusy = false
+                            }
+                        },
+                        enabled = !authBusy && auth.isConfigured() && email.isNotBlank() && password.isNotBlank(),
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))
+                    ) {
+                        Text(if (authBusy) "Please wait…" else if (registering) "Create account" else "Sign in")
+                    }
+                    TextButton(onClick = { registering = !registering; authMessage = "" }) {
+                        Text(if (registering) "Sign in" else "Register", color = Color(0xFFD6A63D))
+                    }
+                }
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            authBusy = true
+                            authMessage = runCatching { auth.sendPasswordRecovery(email) }
+                                .fold(
+                                    onSuccess = { "If the address is registered, a password recovery email has been requested." },
+                                    onFailure = { it.message ?: "Could not request password recovery." }
+                                )
+                            authBusy = false
+                        }
+                    },
+                    enabled = !authBusy && auth.isConfigured() && email.isNotBlank()
+                ) {
+                    Text("Forgot password?", color = Color(0xFFD6A63D))
+                }
+                if (authMessage.isNotBlank()) {
+                    Text(authMessage, color = Color(0xFFE6C879), fontSize = 12.sp)
+                }
+                if (signedInThisSession) {
+                    TextButton(onClick = {
+                        scope.launch {
+                            authBusy = true
+                            authMessage = runCatching { auth.signOut(); signedInThisSession = false }
+                                .fold(onSuccess = { "Signed out." }, onFailure = { it.message ?: "Could not sign out." })
+                            authBusy = false
+                        }
+                    }, enabled = !authBusy) { Text("Sign out", color = Color(0xFFD6A63D)) }
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
         Text("Saved on this device", color = Color(0xFFD6A63D), fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(12.dp))
         Text("Completed mock exams: ${stats.attempts}", color = Color(0xFFF4F1E8))
@@ -362,7 +465,7 @@ private fun ProfileScreen(padding: PaddingValues) {
         Text("RECENT ACTIVITY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
         AttemptHistory(recentAttempts)
         ActionCard("Open revision center", "Review bookmarked questions and questions you answered incorrectly.", { showRevision = true })
-        Text("Progress is stored locally on this device. Account sync is not connected yet.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp))
+        Text("Study history is stored locally. Cloud synchronization is not enabled until the Supabase database is connected and tested.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp))
     }
 }
 
