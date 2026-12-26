@@ -150,7 +150,7 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
                 if (deadline <= 0L) deadline = System.currentTimeMillis() + remaining.coerceAtLeast(0) * 1_000L
                 started = true
             }, colors = ButtonDefaults.buttonColors(containerColor = examGold, contentColor = Color(0xFF18221F))) {
-                Text(if (draft?.started == true) "Resume examination" else "Start examination")
+                Text(if (examRound == 0 && draft?.started == true) "Resume examination" else "Start examination")
             }
         }
     } else if (submitted) {
