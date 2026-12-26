@@ -58,6 +58,17 @@ class StudyCatalogTest {
     }
 
     @Test
+    fun balancedMockSelectionNeverDuplicatesQuestionsAcrossRandomSeeds() {
+        for (seed in 0..100) {
+            listOf(0, 1, 4, 8, PracticeBank.questions.size, PracticeBank.questions.size + 10).forEach { requested ->
+                val selected = PracticeBank.balancedMockQuestions(requested, kotlin.random.Random(seed))
+                assertEquals(minOf(requested.coerceAtLeast(0), PracticeBank.questions.size), selected.size)
+                assertEquals(selected.size, selected.map { it.id }.toSet().size)
+            }
+        }
+    }
+
+    @Test
     fun examTimerUsesAbsoluteDeadlineAcrossAppRestarts() {
         val deadline = 120_000L
         assertEquals(120, remainingExamSeconds(deadline, 0L))
