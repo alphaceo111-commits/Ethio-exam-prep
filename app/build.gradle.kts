@@ -30,6 +30,20 @@ android {
 }
 
 dependencies {
+    constraints {
+        implementation("androidx.lifecycle:lifecycle-runtime-compose") {
+            version { strictly("2.9.4") }
+        }
+        implementation("androidx.lifecycle:lifecycle-viewmodel-compose") {
+            version { strictly("2.9.4") }
+        }
+        implementation("androidx.lifecycle:lifecycle-runtime") {
+            version { strictly("2.9.4") }
+        }
+        implementation("androidx.lifecycle:lifecycle-viewmodel") {
+            version { strictly("2.9.4") }
+        }
+    }
     implementation(platform("androidx.compose:compose-bom:2025.10.00"))
     implementation("io.github.jan-tennert.supabase:auth-kt:3.9.0")
     implementation("io.ktor:ktor-client-android:3.4.0")
