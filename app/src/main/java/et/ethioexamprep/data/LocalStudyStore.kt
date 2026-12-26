@@ -343,27 +343,35 @@ class LocalStudyStore(context: Context) :
 
     @Synchronized
     fun mergeRemoteBookmarks(bookmarks: List<BookmarkSnapshot>) {
+        data class ExistingProgress(
+            val attempts: Int,
+            val correct: Int,
+            val lastCorrect: Int,
+            val lastAnswer: Int,
+            val updatedAt: Long
+        )
         val db = writableDatabase
         bookmarks.forEach { remote ->
             val local = db.query(
-                "question_progress", arrayOf("attempts", "correct", "last_correct", "last_answer", "bookmarked", "updated_at"),
+                "question_progress",
+                arrayOf("attempts", "correct", "last_correct", "last_answer", "updated_at"),
                 "question_id = ?", arrayOf(remote.questionId), null, null, null
             ).use { cursor ->
-                if (cursor.moveToFirst()) {
-                    listOf(
-                        cursor.getInt(0), cursor.getInt(1), cursor.getInt(2),
-                        cursor.getInt(3), cursor.getInt(4), cursor.getLong(5).toInt()
-                    )
-                } else null
+                if (cursor.moveToFirst()) ExistingProgress(
+                    attempts = cursor.getInt(0),
+                    correct = cursor.getInt(1),
+                    lastCorrect = cursor.getInt(2),
+                    lastAnswer = cursor.getInt(3),
+                    updatedAt = cursor.getLong(4)
+                ) else null
             }
-            val localUpdatedAt = local?.last()?.toLong() ?: 0L
-            if (remote.updatedAtMillis > localUpdatedAt) {
+            if (remote.updatedAtMillis > (local?.updatedAt ?: 0L)) {
                 val values = ContentValues().apply {
                     put("question_id", remote.questionId)
-                    put("attempts", local?.get(0) ?: 0)
-                    put("correct", local?.get(1) ?: 0)
-                    put("last_correct", local?.get(2) ?: 0)
-                    put("last_answer", local?.get(3) ?: -1)
+                    put("attempts", local?.attempts ?: 0)
+                    put("correct", local?.correct ?: 0)
+                    put("last_correct", local?.lastCorrect ?: 0)
+                    put("last_answer", local?.lastAnswer ?: -1)
                     put("bookmarked", if (remote.isBookmarked) 1 else 0)
                     put("updated_at", remote.updatedAtMillis)
                 }
