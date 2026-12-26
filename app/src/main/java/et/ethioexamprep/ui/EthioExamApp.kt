@@ -187,7 +187,15 @@ private fun PapersScreen(padding: PaddingValues) {
         Text("Past paper archive", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Text("Archive years are categories, not a claim that every paper is available.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(StudyCatalog.archiveYears) { year ->\n                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(18.dp)) {\n                    Column(Modifier.fillMaxWidth().padding(18.dp)) {\n                        Text(year.label, color = Color(0xFFF4F1E8), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)\n                        Text(year.note, color = Color(0xFFB7C8BE), fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))\n                        Text("No verified paper uploaded yet", color = Color(0xFFD6A63D), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))\n                    }\n                }\n            }
+            items(StudyCatalog.archiveYears) { year ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp)) {
+                        Text(year.label, color = Color(0xFFF4F1E8), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                        Text(year.note, color = Color(0xFFB7C8BE), fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))
+                        Text("No verified paper uploaded yet", color = Color(0xFFD6A63D), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+            }
         }
         Text("Calendar system and source details will be shown with each verified document.", color = Color(0xFFD6A63D), modifier = Modifier.padding(top = 16.dp))
     }
