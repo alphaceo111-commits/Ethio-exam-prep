@@ -39,6 +39,17 @@ class StudyCatalogTest {
     }
 
     @Test
+    fun examTimerUsesAbsoluteDeadlineAcrossAppRestarts() {
+        val deadline = 120_000L
+        assertEquals(120, remainingExamSeconds(deadline, 0L))
+        assertEquals(60, remainingExamSeconds(deadline, 60_001L))
+        assertEquals(1, remainingExamSeconds(deadline, 119_001L))
+        assertEquals(0, remainingExamSeconds(deadline, 120_000L))
+        assertEquals(0, remainingExamSeconds(deadline, 130_000L))
+        assertEquals(0, remainingExamSeconds(0L, 0L))
+    }
+
+    @Test
     fun starterQuestionBankCoversEveryListedSecondarySubject() {
         val availableSubjects = PracticeBank.questions.map { it.subject }.toSet()
         val requiredSubjects = (StudyCatalog.subjectsFor(9, Stream.NATURAL) +
