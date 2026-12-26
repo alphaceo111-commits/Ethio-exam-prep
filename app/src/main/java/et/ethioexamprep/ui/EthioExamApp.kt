@@ -282,7 +282,7 @@ private fun PapersScreen(padding: PaddingValues) {
         Text("ETHIOPIAN EXAM ARCHIVE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
         Text(selectedYear?.toString() ?: "Past examination papers", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
         if (selectedYear == null) {
-            Text("Browse the archive from 2019 to 2026. A year is shown as an archive category; only verified documents will be downloadable.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(bottom = 16.dp))
+            Text("Browse the archive from 2020 to 2026. A year is shown as an archive category; only verified documents will be downloadable.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(bottom = 16.dp))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(StudyCatalog.archiveYears) { year ->
                     ActionCard("Examination year ${year.label}", year.note) { selectedYear = year.gregorianYear }
