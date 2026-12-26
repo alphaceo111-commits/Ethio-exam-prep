@@ -499,6 +499,10 @@ private fun ProfileScreen(
     val scope = rememberCoroutineScope()
     var showRevision by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
+    var displayName by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var gradeText by remember { mutableStateOf("12") }
+    var streamValue by remember { mutableStateOf("natural") }
     var password by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var registering by remember { mutableStateOf(false) }
@@ -586,6 +590,35 @@ private fun ProfileScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))
                     ) { Text(if (authBusy) "Please wait…" else "Update password") }
                 }
+                if (registering) {
+                    OutlinedTextField(
+                        value = displayName, onValueChange = { displayName = it },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("Display name") }
+                    )
+                    OutlinedTextField(
+                        value = username, onValueChange = { username = it.lowercase().filter { ch -> ch.isLetterOrDigit() || ch == '_' }.take(20) },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("Username (3–20 letters, numbers or _)") }
+                    )
+                    OutlinedTextField(
+                        value = gradeText, onValueChange = { gradeText = it.filter(Char::isDigit).take(2) },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("Grade (9–12)") }
+                    )
+                    Text("Academic stream", color = Color(0xFFE6C879), fontWeight = FontWeight.SemiBold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("natural" to "Natural Science", "social" to "Social Science").forEach { (value, label) ->
+                            OutlinedButton(
+                                onClick = { streamValue = value },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = if (streamValue == value) Color(0xFFD6A63D) else Color(0xFFF4F1E8)
+                                )
+                            ) { Text(label) }
+                        }
+                    }
+                }
                 OutlinedTextField(
                     value = email, onValueChange = { email = it },
                     modifier = Modifier.fillMaxWidth(), singleLine = true,
@@ -604,7 +637,14 @@ private fun ProfileScreen(
                                 authBusy = true
                                 authMessage = ""
                                 authMessage = runCatching {
-                                    if (registering) auth.register(email, password) else auth.signIn(email, password)
+                                    if (registering) auth.register(
+                                        displayName = displayName,
+                                        usernameValue = username,
+                                        gradeValue = gradeText.toIntOrNull() ?: 0,
+                                        streamValue = streamValue,
+                                        emailAddress = email,
+                                        passwordValue = password
+                                    ) else auth.signIn(email, password)
                                 }.fold(
                                     onSuccess = {
                                         if (registering) {
@@ -624,7 +664,8 @@ private fun ProfileScreen(
                                 authBusy = false
                             }
                         },
-                        enabled = !authBusy && auth.isConfigured() && email.isNotBlank() && password.isNotBlank(),
+                        enabled = !authBusy && auth.isConfigured() && email.isNotBlank() && password.isNotBlank() &&
+                            (!registering || (displayName.trim().length >= 2 && username.matches(Regex("^[a-zA-Z0-9_]{3,20}$")) && (gradeText.toIntOrNull() in 9..12)),
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))
                     ) {
