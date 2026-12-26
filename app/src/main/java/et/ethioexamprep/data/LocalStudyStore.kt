@@ -204,73 +204,39 @@ class LocalStudyStore(context: Context) :
         val db = writableDatabase
         db.beginTransaction()
         try {
-        val existing = db.query(
-            "question_progress", arrayOf("attempts", "correct", "bookmarked", "bookmark_updated_at"),
-            "question_id = ?", arrayOf(questionId), null, null, null
-        ).use { cursor ->
-            if (cursor.moveToFirst()) ExistingProgress(
-                cursor.getInt(0), cursor.getInt(1), cursor.getInt(2), cursor.getLong(3)
-            ) else null
+            val existing = db.query(
+                "question_progress", arrayOf("attempts", "correct", "bookmarked", "bookmark_updated_at"),
+                "question_id = ?", arrayOf(questionId), null, null, null
+            ).use { cursor ->
+                if (cursor.moveToFirst()) ExistingProgress(
+                    cursor.getInt(0), cursor.getInt(1), cursor.getInt(2), cursor.getLong(3)
+                ) else null
+            }
+            val now = System.currentTimeMillis()
+            val values = ContentValues().apply {
+                put("question_id", questionId)
+                put("attempts", (existing?.attempts ?: 0) + 1)
+                put("correct", (existing?.correct ?: 0) + if (isCorrect) 1 else 0)
+                put("last_correct", if (isCorrect) 1 else 0)
+                put("last_answer", selectedAnswer)
+                put("bookmarked", existing?.bookmarked ?: 0)
+                put("bookmark_updated_at", existing?.bookmarkUpdatedAt ?: 0L)
+                put("updated_at", now)
+            }
+            db.insertWithOnConflict("question_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            val event = ContentValues().apply {
+                put("event_id", UUID.randomUUID().toString())
+                put("question_id", questionId)
+                put("selected_answer", selectedAnswer)
+                put("is_correct", if (isCorrect) 1 else 0)
+                put("occurred_at", now)
+                put("synced", 0)
+            }
+            db.insertWithOnConflict("study_progress_events", null, event, SQLiteDatabase.CONFLICT_IGNORE)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
-        val now = System.currentTimeMillis()
-        val values = ContentValues().apply {
-            put("question_id", questionId)
-            put("attempts", (existing?.attempts ?: 0) + 1)
-            put("correct", (existing?.correct ?: 0) + if (isCorrect) 1 else 0)
-            put("last_correct", if (isCorrect) 1 else 0)
-            put("last_answer", selectedAnswer)
-            put("bookmarked", existing?.bookmarked ?: 0)
-            put("bookmark_updated_at", existing?.bookmarkUpdatedAt ?: 0L)
-            put("updated_at", now)
-        }
-        db.insertWithOnConflict("question_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE)
-        val event = ContentValues().apply {
-            put("event_id", UUID.randomUUID().toString())
-            put("question_id", questionId)
-            put("selected_answer", selectedAnswer)
-            put("is_correct", if (isCorrect) 1 else 0)
-            put("occurred_at", System.currentTimeMillis())
-            put("synced", 0)
-        }
-        db.insertWithOnConflict("study_progress_events", null, event, SQLiteDatabase.CONFLICT_IGNORE)
-    }
-
-    fun recordQuestionResult(questionId: String, selectedAnswer: Int, isCorrect: Boolean) {
-        data class ExistingProgress(
-            val attempts: Int,
-            val correct: Int,
-            val bookmarked: Int,
-            val bookmarkUpdatedAt: Long
-        )
-        val existing = readableDatabase.query(
-            "question_progress", arrayOf("attempts", "correct", "bookmarked", "bookmark_updated_at"),
-            "question_id = ?", arrayOf(questionId), null, null, null
-        ).use { cursor ->
-            if (cursor.moveToFirst()) ExistingProgress(
-                cursor.getInt(0), cursor.getInt(1), cursor.getInt(2), cursor.getLong(3)
-            ) else null
-        }
-        val now = System.currentTimeMillis()
-        val values = ContentValues().apply {
-            put("question_id", questionId)
-            put("attempts", (existing?.attempts ?: 0) + 1)
-            put("correct", (existing?.correct ?: 0) + if (isCorrect) 1 else 0)
-            put("last_correct", if (isCorrect) 1 else 0)
-            put("last_answer", selectedAnswer)
-            put("bookmarked", existing?.bookmarked ?: 0)
-            put("bookmark_updated_at", existing?.bookmarkUpdatedAt ?: 0L)
-            put("updated_at", now)
-        }
-        writableDatabase.insertWithOnConflict("question_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE)
-        val event = ContentValues().apply {
-            put("event_id", UUID.randomUUID().toString())
-            put("question_id", questionId)
-            put("selected_answer", selectedAnswer)
-            put("is_correct", if (isCorrect) 1 else 0)
-            put("occurred_at", System.currentTimeMillis())
-            put("synced", 0)
-        }
-        writableDatabase.insertWithOnConflict("study_progress_events", null, event, SQLiteDatabase.CONFLICT_IGNORE)
     }
 
     @Synchronized
@@ -309,97 +275,52 @@ class LocalStudyStore(context: Context) :
         val db = writableDatabase
         db.beginTransaction()
         try {
-        events.forEach { event ->
-            val values = ContentValues().apply {
-                put("event_id", event.eventId)
-                put("question_id", event.questionId)
-                put("selected_answer", event.selectedAnswer)
-                put("is_correct", if (event.isCorrect) 1 else 0)
-                put("occurred_at", event.occurredAtMillis)
-                put("synced", 1)
-            }
-            val inserted = db.insertWithOnConflict(
-                "study_progress_events", null, values, SQLiteDatabase.CONFLICT_IGNORE
-            )
-            if (inserted != -1L) {
-                data class ExistingProgress(
-                    val attempts: Int,
-                    val correct: Int,
-                    val bookmarked: Int,
-                    val bookmarkUpdatedAt: Long,
-                    val updatedAt: Long
-                )
-                val existing = db.query(
-                    "question_progress", arrayOf("attempts", "correct", "bookmarked", "bookmark_updated_at", "updated_at"),
-                    "question_id = ?", arrayOf(event.questionId), null, null, null
-                ).use { cursor ->
-                    if (cursor.moveToFirst()) ExistingProgress(
-                        cursor.getInt(0), cursor.getInt(1), cursor.getInt(2), cursor.getLong(3), cursor.getLong(4)
-                    ) else null
-                }
-                val progress = ContentValues().apply {
+            events.forEach { event ->
+                val values = ContentValues().apply {
+                    put("event_id", event.eventId)
                     put("question_id", event.questionId)
-                    put("attempts", (existing?.attempts ?: 0) + 1)
-                    put("correct", (existing?.correct ?: 0) + if (event.isCorrect) 1 else 0)
-                    put("last_correct", if (event.isCorrect) 1 else 0)
-                    put("last_answer", event.selectedAnswer)
-                    put("bookmarked", existing?.bookmarked ?: 0)
-                    put("bookmark_updated_at", existing?.bookmarkUpdatedAt ?: 0L)
-                    put("updated_at", maxOf(existing?.updatedAt ?: 0L, event.occurredAtMillis))
+                    put("selected_answer", event.selectedAnswer)
+                    put("is_correct", if (event.isCorrect) 1 else 0)
+                    put("occurred_at", event.occurredAtMillis)
+                    put("synced", 1)
                 }
-                db.insertWithOnConflict(
-                    "question_progress", null, progress, SQLiteDatabase.CONFLICT_REPLACE
+                val inserted = db.insertWithOnConflict(
+                    "study_progress_events", null, values, SQLiteDatabase.CONFLICT_IGNORE
                 )
-            }
-        }
-    }
-
-    fun mergeRemoteProgressEvents(events: List<StudyProgressEvent>) {
-        val db = writableDatabase
-        events.forEach { event ->
-            val values = ContentValues().apply {
-                put("event_id", event.eventId)
-                put("question_id", event.questionId)
-                put("selected_answer", event.selectedAnswer)
-                put("is_correct", if (event.isCorrect) 1 else 0)
-                put("occurred_at", event.occurredAtMillis)
-                put("synced", 1)
-            }
-            val inserted = db.insertWithOnConflict(
-                "study_progress_events", null, values, SQLiteDatabase.CONFLICT_IGNORE
-            )
-            if (inserted != -1L) {
-                data class ExistingProgress(
-                    val attempts: Int,
-                    val correct: Int,
-                    val bookmarked: Int,
-                    val bookmarkUpdatedAt: Long,
-                    val updatedAt: Long
-                )
-                val existing = db.query(
-                    "question_progress", arrayOf("attempts", "correct", "bookmarked", "bookmark_updated_at", "updated_at"),
-                    "question_id = ?", arrayOf(event.questionId), null, null, null
-                ).use { cursor ->
-                    if (cursor.moveToFirst()) ExistingProgress(
-                        cursor.getInt(0), cursor.getInt(1), cursor.getInt(2), cursor.getLong(3), cursor.getLong(4)
-                    ) else null
+                if (inserted != -1L) {
+                    data class ExistingProgress(
+                        val attempts: Int,
+                        val correct: Int,
+                        val bookmarked: Int,
+                        val bookmarkUpdatedAt: Long,
+                        val updatedAt: Long
+                    )
+                    val existing = db.query(
+                        "question_progress",
+                        arrayOf("attempts", "correct", "bookmarked", "bookmark_updated_at", "updated_at"),
+                        "question_id = ?", arrayOf(event.questionId), null, null, null
+                    ).use { cursor ->
+                        if (cursor.moveToFirst()) ExistingProgress(
+                            cursor.getInt(0), cursor.getInt(1), cursor.getInt(2),
+                            cursor.getLong(3), cursor.getLong(4)
+                        ) else null
+                    }
+                    val progress = ContentValues().apply {
+                        put("question_id", event.questionId)
+                        put("attempts", (existing?.attempts ?: 0) + 1)
+                        put("correct", (existing?.correct ?: 0) + if (event.isCorrect) 1 else 0)
+                        put("last_correct", if (event.isCorrect) 1 else 0)
+                        put("last_answer", event.selectedAnswer)
+                        put("bookmarked", existing?.bookmarked ?: 0)
+                        put("bookmark_updated_at", existing?.bookmarkUpdatedAt ?: 0L)
+                        put("updated_at", maxOf(existing?.updatedAt ?: 0L, event.occurredAtMillis))
+                    }
+                    db.insertWithOnConflict(
+                        "question_progress", null, progress, SQLiteDatabase.CONFLICT_REPLACE
+                    )
                 }
-                val progress = ContentValues().apply {
-                    put("question_id", event.questionId)
-                    put("attempts", (existing?.attempts ?: 0) + 1)
-                    put("correct", (existing?.correct ?: 0) + if (event.isCorrect) 1 else 0)
-                    put("last_correct", if (event.isCorrect) 1 else 0)
-                    put("last_answer", event.selectedAnswer)
-                    put("bookmarked", existing?.bookmarked ?: 0)
-                    put("bookmark_updated_at", existing?.bookmarkUpdatedAt ?: 0L)
-                    put("updated_at", maxOf(existing?.updatedAt ?: 0L, event.occurredAtMillis))
-                }
-                db.insertWithOnConflict(
-                    "question_progress", null, progress, SQLiteDatabase.CONFLICT_REPLACE
-                )
             }
-        }
-        db.setTransactionSuccessful()
+            db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
@@ -484,37 +405,21 @@ class LocalStudyStore(context: Context) :
         val db = writableDatabase
         db.beginTransaction()
         try {
-        attempts.forEach { attempt ->
-            val values = ContentValues().apply {
-                put("cloud_id", attempt.cloudId)
-                put("mode", attempt.mode)
-                put("subject", attempt.subject)
-                put("question_count", attempt.questionCount)
-                put("correct_count", attempt.correctCount)
-                put("completed_at", attempt.completedAt)
+            attempts.forEach { attempt ->
+                if (attempt.cloudId.isBlank()) return@forEach
+                val values = ContentValues().apply {
+                    put("cloud_id", attempt.cloudId)
+                    put("mode", attempt.mode)
+                    put("subject", attempt.subject)
+                    put("question_count", attempt.questionCount)
+                    put("correct_count", attempt.correctCount)
+                    put("completed_at", attempt.completedAt)
+                }
+                db.insertWithOnConflict(
+                    "exam_attempts", null, values, SQLiteDatabase.CONFLICT_IGNORE
+                )
             }
-            db.insertWithOnConflict(
-                "exam_attempts", null, values, SQLiteDatabase.CONFLICT_IGNORE
-            )
-        }
-    }
-
-    fun mergeRemoteExamAttempts(attempts: List<ExamAttempt>) {
-        val db = writableDatabase
-        attempts.forEach { attempt ->
-            val values = ContentValues().apply {
-                put("cloud_id", attempt.cloudId)
-                put("mode", attempt.mode)
-                put("subject", attempt.subject)
-                put("question_count", attempt.questionCount)
-                put("correct_count", attempt.correctCount)
-                put("completed_at", attempt.completedAt)
-            }
-            db.insertWithOnConflict(
-                "exam_attempts", null, values, SQLiteDatabase.CONFLICT_IGNORE
-            )
-        }
-        db.setTransactionSuccessful()
+            db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
@@ -576,81 +481,38 @@ class LocalStudyStore(context: Context) :
         val db = writableDatabase
         db.beginTransaction()
         try {
-        bookmarks.forEach { remote ->
-            val local = db.query(
-                "question_progress",
-                arrayOf("attempts", "correct", "last_correct", "last_answer", "updated_at", "bookmark_updated_at"),
-                "question_id = ?", arrayOf(remote.questionId), null, null, null
-            ).use { cursor ->
-                if (cursor.moveToFirst()) ExistingProgress(
-                    attempts = cursor.getInt(0),
-                    correct = cursor.getInt(1),
-                    lastCorrect = cursor.getInt(2),
-                    lastAnswer = cursor.getInt(3),
-                    updatedAt = cursor.getLong(4),
-                    bookmarkUpdatedAt = cursor.getLong(5)
-                ) else null
-            }
-            if (remote.updatedAtMillis > (local?.bookmarkUpdatedAt ?: 0L)) {
-                val values = ContentValues().apply {
-                    put("question_id", remote.questionId)
-                    put("attempts", local?.attempts ?: 0)
-                    put("correct", local?.correct ?: 0)
-                    put("last_correct", local?.lastCorrect ?: 0)
-                    put("last_answer", local?.lastAnswer ?: -1)
-                    put("bookmarked", if (remote.isBookmarked) 1 else 0)
-                    put("bookmark_updated_at", remote.updatedAtMillis)
-                    put("updated_at", maxOf(local?.updatedAt ?: 0L, remote.updatedAtMillis))
+            bookmarks.forEach { remote ->
+                val local = db.query(
+                    "question_progress",
+                    arrayOf("attempts", "correct", "last_correct", "last_answer", "updated_at", "bookmark_updated_at"),
+                    "question_id = ?", arrayOf(remote.questionId), null, null, null
+                ).use { cursor ->
+                    if (cursor.moveToFirst()) ExistingProgress(
+                        attempts = cursor.getInt(0),
+                        correct = cursor.getInt(1),
+                        lastCorrect = cursor.getInt(2),
+                        lastAnswer = cursor.getInt(3),
+                        updatedAt = cursor.getLong(4),
+                        bookmarkUpdatedAt = cursor.getLong(5)
+                    ) else null
                 }
-                db.insertWithOnConflict(
-                    "question_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE
-                )
-            }
-        }
-    }
-
-    fun mergeRemoteBookmarks(bookmarks: List<BookmarkSnapshot>) {
-        data class ExistingProgress(
-            val attempts: Int,
-            val correct: Int,
-            val lastCorrect: Int,
-            val lastAnswer: Int,
-            val updatedAt: Long,
-            val bookmarkUpdatedAt: Long
-        )
-        val db = writableDatabase
-        bookmarks.forEach { remote ->
-            val local = db.query(
-                "question_progress",
-                arrayOf("attempts", "correct", "last_correct", "last_answer", "updated_at", "bookmark_updated_at"),
-                "question_id = ?", arrayOf(remote.questionId), null, null, null
-            ).use { cursor ->
-                if (cursor.moveToFirst()) ExistingProgress(
-                    attempts = cursor.getInt(0),
-                    correct = cursor.getInt(1),
-                    lastCorrect = cursor.getInt(2),
-                    lastAnswer = cursor.getInt(3),
-                    updatedAt = cursor.getLong(4),
-                    bookmarkUpdatedAt = cursor.getLong(5)
-                ) else null
-            }
-            if (remote.updatedAtMillis > (local?.bookmarkUpdatedAt ?: 0L)) {
-                val values = ContentValues().apply {
-                    put("question_id", remote.questionId)
-                    put("attempts", local?.attempts ?: 0)
-                    put("correct", local?.correct ?: 0)
-                    put("last_correct", local?.lastCorrect ?: 0)
-                    put("last_answer", local?.lastAnswer ?: -1)
-                    put("bookmarked", if (remote.isBookmarked) 1 else 0)
-                    put("bookmark_updated_at", remote.updatedAtMillis)
-                    put("updated_at", maxOf(local?.updatedAt ?: 0L, remote.updatedAtMillis))
+                if (remote.updatedAtMillis > (local?.bookmarkUpdatedAt ?: 0L)) {
+                    val values = ContentValues().apply {
+                        put("question_id", remote.questionId)
+                        put("attempts", local?.attempts ?: 0)
+                        put("correct", local?.correct ?: 0)
+                        put("last_correct", local?.lastCorrect ?: 0)
+                        put("last_answer", local?.lastAnswer ?: -1)
+                        put("bookmarked", if (remote.isBookmarked) 1 else 0)
+                        put("bookmark_updated_at", remote.updatedAtMillis)
+                        put("updated_at", maxOf(local?.updatedAt ?: 0L, remote.updatedAtMillis))
+                    }
+                    db.insertWithOnConflict(
+                        "question_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE
+                    )
                 }
-                db.insertWithOnConflict(
-                    "question_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE
-                )
             }
-        }
-        db.setTransactionSuccessful()
+            db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
