@@ -16,7 +16,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class LocalStudyStoreSyncTest {
     private fun freshStore(): LocalStudyStore {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val context = InstrumentationRegistry.getInstrumentation().context
         context.deleteDatabase("ethio_exam_prep.db")
         return LocalStudyStore(context)
     }
