@@ -327,6 +327,7 @@ private fun SavedQuestionsScreen(padding: PaddingValues, onBack: () -> Unit) {
 
 @Composable
 private fun PapersScreen(padding: PaddingValues) {
+    val context = LocalContext.current
     var selectedYear by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
         Text("ETHIOPIAN EXAM ARCHIVE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
@@ -343,9 +344,30 @@ private fun PapersScreen(padding: PaddingValues) {
             }
         } else {
             Text(if (selectedYear == 2019) "COMING SOON" else "PAST EXAMINATION YEAR", color = Color(0xFFB7C8BE), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(if (selectedYear == 2019) "The 2019 EC Ethiopian examination (2026 GC) has not been officially released yet. Papers will appear here only after release and verification." else "No verified examination document is currently included for $selectedYear EC in this project build.", color = Color(0xFFD6A63D), modifier = Modifier.padding(top = 12.dp, bottom = 18.dp))
+            Text(if (selectedYear == 2019) "The 2019 EC Ethiopian examination (2026 GC) has not been officially released yet. Papers will appear here only after release and verification." else "No third-party paper has been independently verified or imported into this app for $selectedYear EC.", color = Color(0xFFD6A63D), modifier = Modifier.padding(top = 12.dp, bottom = 18.dp))
 
-            Text("When papers are added, they will be organized by examination type, stream, subject and calendar system.", color = Color(0xFFB7C8BE))
+            if (selectedYear in 2016..2018) {
+                val externalArchiveUrl = when (selectedYear) {
+                    2016 -> "https://temari.et/exam-prep/papers/grade-12-2016"
+                    2017 -> "https://temari.et/exam-prep/papers/grade-12-2017"
+                    else -> "https://temari.et/exam-prep/papers/grade-12-2018"
+                }
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("EXTERNAL GRADE 12 ARCHIVE", color = Color(0xFFE6C879), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Text("A third-party archive lists Grade 12 entrance-exam papers for this year, with question and answer resources. This source is not the Ministry of Education, and its files have not been independently checked or imported into ETHIO EXAM PREP.", color = Color(0xFFB7C8BE), fontSize = 12.sp)
+                        TextButton(onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(externalArchiveUrl)))
+                        }) { Text("Open external $selectedYear EC archive", color = Color(0xFFD6A63D)) }
+                    }
+                }
+            }
+
+            Text("The in-app archive will show a paper as verified only after its original document, exam year, subject, stream and answer key have been checked.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 12.dp))
             Button(onClick = { selectedYear = null }, modifier = Modifier.padding(top = 20.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))) { Text("Back to all years") }
         }
     }
