@@ -8,6 +8,8 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
@@ -346,7 +348,7 @@ private fun ProfileScreen(padding: PaddingValues) {
     var showRevision by remember { mutableStateOf(false) }
     if (showRevision) {
         SavedQuestionsScreen(padding) { showRevision = false }
-    } else Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+    } else Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp)) {
         Text("Your learning profile", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
         Text("Saved on this device", color = Color(0xFFD6A63D), fontWeight = FontWeight.SemiBold)
