@@ -50,6 +50,12 @@ class StudyCatalogTest {
     }
 
     @Test
+    fun examAttemptScoreIsCalculatedSafely() {
+        assertEquals(75, ExamAttempt(1, "mock_exam", "Mixed subjects", 8, 6, 1L).scorePercent)
+        assertEquals(0, ExamAttempt(2, "mock_exam", "Mixed subjects", 0, 0, 2L).scorePercent)
+    }
+
+    @Test
     fun starterQuestionBankCoversEveryListedSecondarySubject() {
         val availableSubjects = PracticeBank.questions.map { it.subject }.toSet()
         val requiredSubjects = (StudyCatalog.subjectsFor(9, Stream.NATURAL) +
