@@ -253,21 +253,23 @@ private fun SavedQuestionsScreen(padding: PaddingValues) {
 
 @Composable
 private fun PapersScreen(padding: PaddingValues) {
+    var selectedYear by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
-        Text("Past paper archive", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Text("Archive years are categories, not a claim that every paper is available.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(StudyCatalog.archiveYears) { year ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(18.dp)) {
-                        Text(year.label, color = Color(0xFFF4F1E8), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                        Text(year.note, color = Color(0xFFB7C8BE), fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))
-                        Text("No verified paper uploaded yet", color = Color(0xFFD6A63D), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
-                    }
+        Text("ETHIOPIAN EXAM ARCHIVE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Text(selectedYear?.toString() ?: "Past examination papers", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
+        if (selectedYear == null) {
+            Text("Browse the archive from 2019 to 2026. A year is shown as an archive category; only verified documents will be downloadable.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(bottom = 16.dp))
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(StudyCatalog.archiveYears) { year ->
+                    ActionCard("Examination year ${year.label}", year.note) { selectedYear = year.gregorianYear }
                 }
             }
+        } else {
+            Text("YEAR SELECTED", color = Color(0xFFB7C8BE), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("No verified examination document is currently included for $selectedYear in this project build.", color = Color(0xFFD6A63D), modifier = Modifier.padding(top = 12.dp, bottom = 18.dp))
+            Text("When papers are added, they will be organized by examination type, stream, subject and calendar system.", color = Color(0xFFB7C8BE))
+            Button(onClick = { selectedYear = null }, modifier = Modifier.padding(top = 20.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))) { Text("Back to all years") }
         }
-        Text("Calendar system and source details will be shown with each verified document.", color = Color(0xFFD6A63D), modifier = Modifier.padding(top = 16.dp))
     }
 }
 
@@ -294,47 +296,43 @@ private fun ProfileScreen(padding: PaddingValues) {
 private fun StudyScreen(padding: PaddingValues) {
     var grade by remember { mutableIntStateOf(12) }
     var stream by remember { mutableStateOf(Stream.NATURAL) }
-    val commonSubjects = listOf("Mathematics", "English", "Amharic", "Mother Tongue", "ICT", "Civics", "Biology", "Chemistry", "Physics", "Geography", "History")
-    val subjects = if (grade >= 11) stream.subjects else commonSubjects
+    var selectedSubject by remember { mutableStateOf<String?>(null) }
+    val subjects = StudyCatalog.subjectsFor(grade, stream)
 
     Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
         Text("YOUR STUDY SPACE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-        Text("Choose your grade", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (9..12).forEach { value ->
-                Button(
-                    onClick = { grade = value },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (grade == value) Color(0xFFD6A63D) else Color(0xFF30463C),
-                        contentColor = if (grade == value) Color(0xFF18221F) else Color.White
-                    ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp)
-                ) { Text("Grade $value", fontSize = 12.sp) }
-            }
-        }
-        if (grade >= 11) {
-            Spacer(Modifier.height(12.dp))
+        if (selectedSubject == null) {
+            Text("Choose your grade", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Stream.entries.forEach { item ->
-                    Button(
-                        onClick = { stream = item },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (stream == item) Color(0xFF456B58) else Color(0xFF30463C),
-                            contentColor = Color.White
-                        )
-                    ) { Text(item.title, fontSize = 11.sp) }
+                (9..12).forEach { value ->
+                    Button(onClick = { grade = value; selectedSubject = null }, colors = ButtonDefaults.buttonColors(containerColor = if (grade == value) Color(0xFFD6A63D) else Color(0xFF30463C), contentColor = if (grade == value) Color(0xFF18221F) else Color.White), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp)) { Text("Grade $value", fontSize = 12.sp) }
                 }
             }
-        }
-        Text(
-            if (grade >= 11) "${stream.title} · Grade $grade" else "General secondary · Grade $grade",
-            color = Color(0xFFB7C8BE),
-            modifier = Modifier.padding(top = 14.dp, bottom = 10.dp)
-        )
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            items(subjects) { subject ->
-                ActionCard(subject, "Open lessons, textbook chapters and topic practice for Grade $grade.", {})
+            if (grade >= 11) {
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Stream.entries.forEach { item ->
+                        Button(onClick = { stream = item }, colors = ButtonDefaults.buttonColors(containerColor = if (stream == item) Color(0xFF456B58) else Color(0xFF30463C), contentColor = Color.White)) { Text(item.title, fontSize = 11.sp) }
+                    }
+                }
             }
+            Text(if (grade >= 11) "${stream.title} · Grade $grade" else "Grade $grade curriculum", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp, bottom = 10.dp))
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                items(subjects) { subject ->
+                    ActionCard(subject, "Open the Grade $grade textbook and learning materials.", { selectedSubject = subject })
+                }
+            }
+        } else {
+            Text(selectedSubject!!, color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+            Text("Grade $grade · ${if (grade >= 11) stream.title else "General curriculum"}", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 5.dp))
+            Card(modifier = Modifier.fillMaxWidth().padding(top = 18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(18.dp)) {
+                    Text("TEXTBOOK LIBRARY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("The textbook file and verified chapter content for this subject have not yet been added to this project build.", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 10.dp))
+                    Text("This screen will display the original textbook, chapter list, notes and exercises when verified source materials are imported.", color = Color(0xFFB7C8BE), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                }
+            }
+            Button(onClick = { selectedSubject = null }, modifier = Modifier.padding(top = 16.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))) { Text("Back to subjects") }
         }
     }
 }
