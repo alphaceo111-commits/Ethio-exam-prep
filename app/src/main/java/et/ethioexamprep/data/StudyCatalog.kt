@@ -6,7 +6,7 @@ enum class Stream(val title: String, val subjects: List<String>) {
 }
 
 data class ArchiveYear(
-    val gregorianYear: Int,
+    val ethiopianYear: Int,
     val label: String,
     val note: String
 )
@@ -36,15 +36,21 @@ object StudyCatalog {
         GradeCatalog(12, "Grade 12", Stream.NATURAL.subjects, true)
     )
 
-    // Past-paper categories run from 2019 through 2025. 2026 is shown as
-    // coming soon because that exam has not yet been released.
-    val archiveYears = (2019..2026).reversed().map { year ->
+    // Ethiopian-calendar archive: past exams through 2018 EC.
+    // 2019 EC corresponds to 2026 GC and has not been released yet.
+    val archiveYears = (2016..2018).reversed().map { year ->
         ArchiveYear(
-            gregorianYear = year,
-            label = year.toString(),
-            note = if (year == 2026) "Coming soon — the 2026 Ethiopian exam has not been released yet." else "Past examination year. Only verified original papers will be shown as available."
+            ethiopianYear = year,
+            label = "$year EC",
+            note = "Past Ethiopian examination year. Only verified original papers will be shown as available."
         )
     }
+
+    val upcomingArchiveYear = ArchiveYear(
+        ethiopianYear = 2019,
+        label = "2019 EC · Coming soon",
+        note = "2019 EC corresponds to 2026 GC. The 2019 EC Ethiopian examination has not been released yet."
+    )
 
     fun subjectsFor(grade: Int, stream: Stream): List<String> =
         when (grade) {
