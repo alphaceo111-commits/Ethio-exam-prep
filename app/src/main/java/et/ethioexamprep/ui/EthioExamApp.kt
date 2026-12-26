@@ -363,8 +363,7 @@ private fun StudyScreen(padding: PaddingValues) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("WELCOME TO YOUR STUDY SPACE", color = Color(0xFFD6A63D), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
-                        Text("Your future is
-worth preparing for.", color = Color(0xFFF4F1E8), fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
+                        Text("Your future is\nworth preparing for.", color = Color(0xFFF4F1E8), fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
                         Text("Build confidence with focused learning and exam practice.", color = Color(0xFFB7C8BE), fontSize = 14.sp)
                     }
                 }
@@ -376,8 +375,7 @@ worth preparing for.", color = Color(0xFFF4F1E8), fontSize = 30.sp, lineHeight =
                     ) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("YOUR EXAM JOURNEY", color = Color(0xFFE6C879), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
-                            Text("Prepare smarter.
-Go further.", color = Color(0xFFF4F1E8), fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold)
+                            Text("Prepare smarter.\nGo further.", color = Color(0xFFF4F1E8), fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold)
                             Text("Choose your grade, explore your subjects and keep moving toward your goal.", color = Color(0xFFD4E0D8), fontSize = 13.sp)
                             Button(
                                 onClick = { selectedSubject = subjects.firstOrNull() },
