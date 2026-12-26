@@ -102,6 +102,11 @@ class LocalStudyStore(context: Context) :
     }
 
     @Synchronized
+    fun incorrectQuestionIds(): Set<String> =
+        readableDatabase.query("question_progress", arrayOf("question_id"), "attempts > correct", null, null, null, "updated_at DESC")
+            .use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) } }
+
+    @Synchronized
     fun bookmarkedQuestionIds(): Set<String> =
         readableDatabase.query("question_progress", arrayOf("question_id"), "bookmarked = 1", null, null, null, null)
             .use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) } }
