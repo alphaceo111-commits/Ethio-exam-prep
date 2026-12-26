@@ -65,7 +65,7 @@ data class LearningStats(
  * A later Room migration can preserve this schema and import these records.
  */
 class LocalStudyStore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 7) {
+    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 8) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -104,6 +104,7 @@ class LocalStudyStore(context: Context) :
             )""".trimIndent()
         )
         createProgressEventTable(db)
+        createSyncIdentityTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -136,6 +137,45 @@ class LocalStudyStore(context: Context) :
         if (oldVersion < 7) {
             db.execSQL("ALTER TABLE question_progress ADD COLUMN bookmark_updated_at INTEGER NOT NULL DEFAULT 0")
             db.execSQL("UPDATE question_progress SET bookmark_updated_at = updated_at")
+        }
+        if (oldVersion < 8) createSyncIdentityTable(db)
+    }
+
+    private fun createSyncIdentityTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS sync_identity (
+                id INTEGER PRIMARY KEY CHECK(id = 1),
+                user_id TEXT NOT NULL
+            )""".trimIndent()
+        )
+    }
+
+    /**
+     * Claims this device's existing local history for the first cloud account
+     * that syncs. Refuses a different account to prevent cross-account uploads
+     * on shared devices until per-account local profiles are implemented.
+     */
+    @Synchronized
+    fun claimCloudSyncOwner(userId: String): Boolean {
+        require(userId.isNotBlank())
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val currentOwner = db.query(
+                "sync_identity", arrayOf("user_id"), "id = 1",
+                null, null, null, null
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+            if (currentOwner == null) {
+                val values = ContentValues().apply {
+                    put("id", 1)
+                    put("user_id", userId)
+                }
+                db.insertOrThrow("sync_identity", null, values)
+            }
+            db.setTransactionSuccessful()
+            return currentOwner == null || currentOwner == userId
+        } finally {
+            db.endTransaction()
         }
     }
 

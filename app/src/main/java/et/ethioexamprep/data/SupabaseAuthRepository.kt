@@ -144,6 +144,9 @@ class SupabaseAuthRepository {
             ?: error("Sign in before synchronizing study progress.")
         val userId = session.user?.id
             ?: error("Your account session has no user identifier.")
+        check(store.claimCloudSyncOwner(userId)) {
+            "This device's local study history is already linked to a different account. Sign in with that account to sync; separate local profiles for multiple accounts are not supported yet."
+        }
 
         // Pull bookmarks first, then merge by updated_at so a newer local
         // change is not overwritten by an older copy from another device.
