@@ -5,7 +5,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val Green = Color(0xFF0B2D78)
+private val Navy = Color(0xFF0B2D78)
 private val Gold = Color(0xFFD6A63D)
 private val Ivory = Color(0xFFF7FAFF)
 private val Charcoal = Color(0xFF071B4A)
@@ -18,7 +18,7 @@ fun EthioExamTheme(content: @Composable () -> Unit) {
             onPrimary = Charcoal,
             secondary = Color(0xFF70A7FF),
             background = Charcoal,
-            surface = Green,
+            surface = Navy,
             onSurface = Ivory,
             onBackground = Ivory
         ),
