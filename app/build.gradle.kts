@@ -14,7 +14,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 24
         targetSdk = 35
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = providers.environmentVariable("VERSION_CODE").orElse("1").get().toInt()
         versionName = providers.environmentVariable("VERSION_NAME").orElse("1.0.0").get()
         manifestPlaceholders["supabaseAuthScheme"] = "et.ethioexamprep"
@@ -73,7 +72,6 @@ dependencies {
         }
     }
     implementation(platform("androidx.compose:compose-bom:2025.10.00"))
-    androidTestImplementation(platform("androidx.compose:compose-bom:2025.10.00"))
     implementation("io.github.jan-tennert.supabase:auth-kt:3.9.0")
     implementation("io.github.jan-tennert.supabase:postgrest-kt:3.9.0")
     implementation("io.ktor:ktor-client-android:3.6.0")
@@ -89,11 +87,6 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("junit:junit:4.13.2")
-    androidTestImplementation(platform("androidx.compose:compose-bom:2025.10.00"))
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
