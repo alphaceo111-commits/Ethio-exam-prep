@@ -447,7 +447,10 @@ private fun ProfileScreen(
             shape = RoundedCornerShape(20.dp)
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("YOUR ACCOUNT", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text(
+                    if (isPasswordRecovery) "PASSWORD RECOVERY" else if (signedInThisSession) "YOUR STUDY ACCOUNT" else if (registering) "CREATE YOUR ACCOUNT" else "WELCOME BACK • STUDENT LOGIN",
+                    color = Color(0xFF0B2D78), fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.1.sp
+                )
                 Text(
                     if (!auth.isConfigured()) "Cloud account service is not configured."
                     else if (signedInThisSession) "Signed in for this session."
@@ -484,67 +487,70 @@ private fun ProfileScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))
                     ) { Text(if (authBusy) "Please wait…" else "Update password") }
                 }
-                OutlinedTextField(
-                    value = email, onValueChange = { email = it },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text("Email address") }
-                )
-                OutlinedTextField(
-                    value = password, onValueChange = { password = it },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text("Password (minimum 8 characters)") },
-                    visualTransformation = PasswordVisualTransformation()
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
+                if (!signedInThisSession) {
+                    OutlinedTextField(
+                        value = email, onValueChange = { email = it },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("Email address") }
+                    )
+                    OutlinedTextField(
+                        value = password, onValueChange = { password = it },
+                        modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("Password (minimum 8 characters)") },
+                        visualTransformation = PasswordVisualTransformation()
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    authBusy = true
+                                    authMessage = ""
+                                    authMessage = runCatching {
+                                        if (registering) auth.register(email, password) else auth.signIn(email, password)
+                                    }.fold(
+                                        onSuccess = {
+                                            if (registering) {
+                                                signedInThisSession = auth.isSignedIn()
+                                                if (signedInThisSession) "Account created and signed in."
+                                                else "Registration request sent. Check your email for confirmation before signing in."
+                                            } else {
+                                                signedInThisSession = true
+                                                "Successfully signed in."
+                                            }
+                                        },
+                                        onFailure = { it.message ?: "Account request failed. Please try again." }
+                                    )
+                                    authBusy = false
+                                }
+                            },
+                            enabled = !authBusy && auth.isConfigured() && email.isNotBlank() && password.isNotBlank(),
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))
+                        ) {
+                            Text(if (authBusy) "Please wait…" else if (registering) "Create account" else "Sign in")
+                        }
+                        TextButton(onClick = { registering = !registering; authMessage = "" }) {
+                            Text(if (registering) "Sign in" else "Register", color = Color(0xFFD6A63D))
+                        }
+                    }
+                    TextButton(
                         onClick = {
                             scope.launch {
                                 authBusy = true
-                                authMessage = ""
-                                authMessage = runCatching {
-                                    if (registering) auth.register(email, password) else auth.signIn(email, password)
-                                }.fold(
-                                    onSuccess = {
-                                        if (registering) {
-                                            signedInThisSession = auth.isSignedIn()
-                                            if (signedInThisSession) "Account created and signed in."
-                                            else "Registration request sent. Check your email for confirmation before signing in."
-                                        } else {
-                                            signedInThisSession = true
-                                            "Successfully signed in."
-                                        }
-                                    },
-                                    onFailure = { it.message ?: "Account request failed. Please try again." }
-                                )
+                                authMessage = runCatching { auth.sendPasswordRecovery(email) }
+                                    .fold(
+                                        onSuccess = { "If the address is registered, a password recovery email has been requested." },
+                                        onFailure = { it.message ?: "Could not request password recovery." }
+                                    )
                                 authBusy = false
                             }
                         },
-                        enabled = !authBusy && auth.isConfigured() && email.isNotBlank() && password.isNotBlank(),
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))
+                        enabled = !authBusy && auth.isConfigured() && email.isNotBlank()
                     ) {
-                        Text(if (authBusy) "Please wait…" else if (registering) "Create account" else "Sign in")
-                    }
-                    TextButton(onClick = { registering = !registering; authMessage = "" }) {
-                        Text(if (registering) "Sign in" else "Register", color = Color(0xFFD6A63D))
+                        Text("Forgot password?", color = Color(0xFFD6A63D))
                     }
                 }
-                TextButton(
-                    onClick = {
-                        scope.launch {
-                            authBusy = true
-                            authMessage = runCatching { auth.sendPasswordRecovery(email) }
-                                .fold(
-                                    onSuccess = { "If the address is registered, a password recovery email has been requested." },
-                                    onFailure = { it.message ?: "Could not request password recovery." }
-                                )
-                            authBusy = false
-                        }
-                    },
-                    enabled = !authBusy && auth.isConfigured() && email.isNotBlank()
-                ) {
-                    Text("Forgot password?", color = Color(0xFFD6A63D))
-                }
+
                 if (authMessage.isNotBlank()) {
                     Text(authMessage, color = Color(0xFF9A711B), fontSize = 12.sp)
                 }
