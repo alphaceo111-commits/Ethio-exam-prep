@@ -371,6 +371,8 @@ private fun ProfileScreen(
     var authBusy by remember { mutableStateOf(false) }
     var authMessage by remember { mutableStateOf("") }
     var signedInThisSession by remember { mutableStateOf(false) }
+    var syncBusy by remember { mutableStateOf(false) }
+    var syncMessage by remember { mutableStateOf("") }
 
     LaunchedEffect(auth, authSessionVersion, isPasswordRecovery) {
         if (auth.isConfigured()) {
@@ -484,6 +486,30 @@ private fun ProfileScreen(
                 }
                 if (authMessage.isNotBlank()) {
                     Text(authMessage, color = Color(0xFFE6C879), fontSize = 12.sp)
+                }
+                Button(
+                    onClick = {
+                        scope.launch {
+                            syncBusy = true
+                            syncMessage = ""
+                            syncMessage = runCatching { auth.syncProgress(store) }
+                                .fold(
+                                    onSuccess = { result ->
+                                        "Synced ${result.uploaded} new local answers; received ${result.downloaded} account answers."
+                                    },
+                                    onFailure = { it.message ?: "Progress sync failed. Your local progress is safe." }
+                                )
+                            syncBusy = false
+                        }
+                    },
+                    enabled = !syncBusy && signedInThisSession && auth.isConfigured(),
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF456B58), contentColor = Color.White)
+                ) {
+                    Text(if (syncBusy) "Synchronizing…" else "Sync study progress")
+                }
+                if (syncMessage.isNotBlank()) {
+                    Text(syncMessage, color = Color(0xFFE6C879), fontSize = 12.sp)
                 }
                 if (signedInThisSession) {
                     TextButton(onClick = {
