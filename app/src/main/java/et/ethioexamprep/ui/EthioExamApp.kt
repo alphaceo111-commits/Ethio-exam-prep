@@ -346,7 +346,7 @@ private fun PapersScreen(padding: PaddingValues) {
             Text(if (selectedYear == 2019) "COMING SOON" else "PAST EXAMINATION YEAR", color = Color(0xFFB7C8BE), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(if (selectedYear == 2019) "The 2019 EC Ethiopian examination (2026 GC) has not been officially released yet. Papers will appear here only after release and verification." else "No third-party paper has been independently verified or imported into this app for $selectedYear EC.", color = Color(0xFFD6A63D), modifier = Modifier.padding(top = 12.dp, bottom = 18.dp))
 
-            if (selectedYear in 2016..2018) {
+            if (selectedYear != null && selectedYear in 2016..2018) {
                 val externalArchiveUrl = when (selectedYear) {
                     2016 -> "https://temari.et/exam-prep/papers/grade-12-2016"
                     2017 -> "https://temari.et/exam-prep/papers/grade-12-2017"
