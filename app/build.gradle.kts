@@ -31,8 +31,7 @@ android {
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.10.00"))
-    implementation(platform("io.github.jan-tennert.supabase:bom:3.9.0"))
-    implementation("io.github.jan-tennert.supabase:auth-kt")
+    implementation("io.github.jan-tennert.supabase:auth-kt:3.9.0")
     implementation("io.ktor:ktor-client-android:3.4.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("androidx.activity:activity-compose:1.11.0")
