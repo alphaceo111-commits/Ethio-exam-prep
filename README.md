@@ -40,7 +40,7 @@ Built with Kotlin, Jetpack Compose and Material 3.
 
 ## Not yet complete — release blockers
 
-- Live Supabase project configuration, applying migrations to that project, and end-to-end verification of registration, email confirmation, login, password recovery and sign-out.
+- Live Supabase database migrations are now applied. Email provider/redirect configuration and end-to-end verification of registration, email confirmation, login, password recovery and sign-out remain outstanding.
 - Live cloud-sync verification across two or more real accounts/devices, including conflict/retry tests against Supabase RLS.
 - Complete current-edition Grade 9–12 textbook coverage and reviewed chapter content for every listed subject. The present catalogue is partial; only selected current 2022/2023 books have identified edition metadata, and older archive PDFs are marked edition-check-required.
 - A comprehensive, subject-expert-reviewed question bank for every grade, stream and listed subject. The current question set is only an original starter bank.
@@ -49,7 +49,7 @@ Built with Kotlin, Jetpack Compose and Material 3.
 - Full Amharic and Afaan Oromoo localization.
 - Production release signing, release build workflow and device-level QA.
 
-Supabase Auth screens and the Kotlin Auth/PostgREST adapter are implemented. The app reads `SUPABASE_URL` plus `SUPABASE_ANON_KEY` from Gradle properties or environment variables at build time. Cloud progress code synchronizes answer events, bookmarks and exam attempts; local writes and remote merges are transactional and protected against duplicate event replay. SQL migrations are committed under `supabase/migrations`, but they have **not** been applied to a live Supabase project and no live project credentials are available in this repository. Therefore email delivery, recovery links, live RLS policies, cross-device synchronization and server-side behavior remain unverified. Local history is currently single-account-per-device for sync safety; signing into a different account will not upload the first account’s local records. Do not place a service-role key in the Android app. Until the live project is configured and tested, local SQLite remains the reliable store.
+Supabase Auth screens and the Kotlin Auth/PostgREST adapter are implemented. The Android CI and signed-release workflows inject the project's public Supabase URL and publishable key at build time; these are public client credentials, never service-role secrets. Cloud progress code synchronizes answer events, bookmarks and exam attempts; local writes and remote merges are transactional and protected against duplicate event replay. SQL migrations are committed under `supabase/migrations`, but they have **not** been applied to a live Supabase project and no live project credentials are available in this repository. Therefore email delivery, recovery links, live RLS policies, cross-device synchronization and server-side behavior remain unverified. Local history is currently single-account-per-device for sync safety; signing into a different account will not upload the first account’s local records. Do not place a service-role key in the Android app. Until the live project is configured and tested, local SQLite remains the reliable store.
 
 ## Android project and verification
 
@@ -59,7 +59,7 @@ Supabase Auth screens and the Kotlin Auth/PostgREST adapter are implemented. The
 - Target SDK: 35
 - Java/Kotlin target: 17
 
-GitHub Actions runs Android unit tests and assembles a **debug APK** on pushes and pull requests. Emulator smoke tests exercise app navigation and local/cloud-sync store behavior on Android API 30 and 35; hosted emulator startup has been intermittent and a passing emulator run does not replace physical-device QA. A separate tag-triggered signed-release workflow is defined, but it will run only after the four GitHub Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, the `SUPABASE_URL` repository variable and the `SUPABASE_ANON_KEY` secret are configured. The private keystore must never be committed to Git. No production-signed APK has been generated yet.
+GitHub Actions runs Android unit tests and assembles a **debug APK** on pushes and pull requests. Emulator smoke tests exercise app navigation and local/cloud-sync store behavior on Android API 30 and 35; hosted emulator startup has been intermittent and a passing emulator run does not replace physical-device QA. A separate tag-triggered signed-release workflow is defined, but it will run only after the four GitHub Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`,  The private keystore must never be committed to Git. No production-signed APK has been generated yet.
 
 ## Archive integrity
 
