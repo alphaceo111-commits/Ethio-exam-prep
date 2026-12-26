@@ -42,8 +42,18 @@ class SupabaseAuthRepository {
     fun isSignedIn(): Boolean =
         configured && client!!.auth.currentSessionOrNull() != null
 
-    fun handleDeepLink(intent: Intent) {
-        if (configured) client!!.handleDeeplinks(intent)
+    fun handleDeepLink(
+        intent: Intent,
+        onSessionSuccess: () -> Unit = {},
+        onError: (Throwable) -> Unit = {}
+    ) {
+        if (configured) {
+            client!!.handleDeeplinks(
+                intent = intent,
+                onSessionSuccess = { onSessionSuccess() },
+                onError = onError
+            )
+        }
     }
 
     suspend fun register(email: String, password: String) {
