@@ -28,9 +28,9 @@ data class ExamAttempt(
     val subject: String,
     val questionCount: Int,
     val correctCount: Int,
-    val completedAt: Long
+    val completedAt: Long,
+    val cloudId: String = ""
 ) {
-    val cloudId: String = "",
     val scorePercent: Int
         get() = if (questionCount <= 0) 0 else (correctCount * 100) / questionCount
 }
@@ -300,7 +300,7 @@ class LocalStudyStore(context: Context) :
             "exam_attempts",
             arrayOf("id", "mode", "subject", "question_count", "correct_count", "completed_at", "cloud_id"),
             null, null, null, null, "completed_at DESC, id DESC",
-            limit.coerceIn(1, 50).toString()
+            limit.coerceIn(1, 2000).toString()
         ).use { cursor ->
             buildList {
                 while (cursor.moveToNext()) add(
