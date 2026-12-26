@@ -440,6 +440,12 @@ private fun ProfileScreen(
                 Text("Your learning profile", color = Color(0xFF5E6D88), fontSize = 13.sp)
             }
         }
+        if (!signedInThisSession) {
+            Text(
+                "Sign in or create your free student account to keep your learning progress synchronized across your devices.",
+                color = Color(0xFF5E6D88), fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
+            )
+        }
         Spacer(Modifier.height(12.dp))
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -591,8 +597,9 @@ private fun ProfileScreen(
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        Text("Saved on this device", color = Color(0xFFD6A63D), fontWeight = FontWeight.SemiBold)
+        if (signedInThisSession) {
+            Spacer(Modifier.height(16.dp))
+            Text("Saved on this device", color = Color(0xFF0B2D78), fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(12.dp))
         Text("Completed mock exams: ${stats.attempts}", color = Color(0xFF13264D))
         Text("Questions answered: ${stats.questionsAnswered}", color = Color(0xFF13264D), modifier = Modifier.padding(top = 6.dp))
@@ -602,7 +609,8 @@ private fun ProfileScreen(
         Text("RECENT ACTIVITY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
         AttemptHistory(recentAttempts)
         ActionCard("Open revision center", "Review bookmarked questions and questions you answered incorrectly.", { showRevision = true })
-        Text("Study history is always saved on this device first. Cloud synchronization requires the Supabase project credentials and all database migrations to be configured and tested.", color = Color(0xFF5E6D88), modifier = Modifier.padding(top = 14.dp))
+            Text("Study history is always saved on this device first. Cloud synchronization requires the Supabase project credentials and all database migrations to be configured and tested.", color = Color(0xFF5E6D88), modifier = Modifier.padding(top = 14.dp))
+        }
     }
 }
 
