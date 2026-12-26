@@ -10,6 +10,9 @@ A green JVM/unit-test workflow is not a substitute for a real-device release tes
   - ANDROID_KEYSTORE_PASSWORD
   - ANDROID_KEY_ALIAS
   - ANDROID_KEY_PASSWORD
+- Configure the Supabase client values for the release build:
+  - Repository variable `SUPABASE_URL`
+  - Repository secret `SUPABASE_ANON_KEY` (public client key only; never a service-role key)
 - Never commit a keystore, signing password, Supabase service-role key, or production credential.
 
 ## Device matrix

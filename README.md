@@ -58,7 +58,7 @@ Supabase Auth and PostgREST client code is present, and the app reads `SUPABASE_
 - Target SDK: 35
 - Java/Kotlin target: 17
 
-GitHub Actions runs Android unit tests and assembles a **debug APK** on pushes and pull requests. A separate tag-triggered signed-release workflow is defined, but it will run only after the four GitHub Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` are configured. The private keystore must never be committed to Git. No production-signed APK has been generated yet.
+GitHub Actions runs Android unit tests and assembles a **debug APK** on pushes and pull requests. A separate tag-triggered signed-release workflow is defined, but it will run only after the four GitHub Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, the `SUPABASE_URL` repository variable and the `SUPABASE_ANON_KEY` secret are configured. The private keystore must never be committed to Git. No production-signed APK has been generated yet.
 
 ## Archive integrity
 
