@@ -11,7 +11,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             EthioExamTheme {
-                EthioExamApp()
+                EthioExamApp(isPasswordRecovery = intent?.data?.host == "auth-callback")
             }
         }
     }
