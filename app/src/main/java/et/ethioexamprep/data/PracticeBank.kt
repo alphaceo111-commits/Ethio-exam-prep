@@ -24,7 +24,7 @@ object PracticeBank {
 
         remainingBySubject.keys.shuffled(random).forEach { subject ->
             if (selected.size < questionCount) {
-                remainingBySubject.getValue(subject).removeAt(0).also(selected::add)
+                selected.add(remainingBySubject.getValue(subject).removeAt(0))
             }
         }
 
