@@ -28,7 +28,20 @@ private data class CloudProgressEvent(
     @SerialName("occurred_at") val occurredAt: String
 )
 
-data class ProgressSyncResult(val uploaded: Int, val downloaded: Int)
+@Serializable
+private data class CloudBookmark(
+    @SerialName("user_id") val userId: String,
+    @SerialName("question_id") val questionId: String,
+    @SerialName("is_bookmarked") val isBookmarked: Boolean,
+    @SerialName("updated_at") val updatedAt: String
+)
+
+data class ProgressSyncResult(
+    val uploaded: Int,
+    val downloaded: Int,
+    val bookmarksUploaded: Int,
+    val bookmarksDownloaded: Int
+)
 
 class SupabaseAuthRepository {
     private companion object {
@@ -116,6 +129,36 @@ class SupabaseAuthRepository {
         val userId = session.user?.id
             ?: error("Your account session has no user identifier.")
 
+        // Pull bookmarks first, then merge by updated_at so a newer local
+        // change is not overwritten by an older copy from another device.
+        val remoteBookmarks = client!!.from("student_bookmarks")
+            .select()
+            .decodeList<CloudBookmark>()
+        val bookmarkSnapshots = remoteBookmarks.mapNotNull { row ->
+            runCatching {
+                BookmarkSnapshot(
+                    questionId = row.questionId,
+                    isBookmarked = row.isBookmarked,
+                    updatedAtMillis = Instant.parse(row.updatedAt).toEpochMilli()
+                )
+            }.getOrNull()
+        }
+        store.mergeRemoteBookmarks(bookmarkSnapshots)
+
+        val bookmarkRows = store.bookmarkSnapshots().map { bookmark ->
+            CloudBookmark(
+                userId = userId,
+                questionId = bookmark.questionId,
+                isBookmarked = bookmark.isBookmarked,
+                updatedAt = Instant.ofEpochMilli(bookmark.updatedAtMillis).toString()
+            )
+        }
+        if (bookmarkRows.isNotEmpty()) {
+            client!!.from("student_bookmarks").upsert(bookmarkRows) {
+                onConflict = "user_id,question_id"
+            }
+        }
+
         val pending = store.pendingProgressEvents()
         val uploadRows = pending.map { event ->
             CloudProgressEvent(
@@ -151,7 +194,12 @@ class SupabaseAuthRepository {
             }.getOrNull()
         }
         store.mergeRemoteProgressEvents(remoteEvents)
-        return ProgressSyncResult(uploaded = uploadRows.size, downloaded = remoteEvents.size)
+        return ProgressSyncResult(
+            uploaded = uploadRows.size,
+            downloaded = remoteEvents.size,
+            bookmarksUploaded = bookmarkRows.size,
+            bookmarksDownloaded = bookmarkSnapshots.size
+        )
     }
 
     suspend fun signOut() {
