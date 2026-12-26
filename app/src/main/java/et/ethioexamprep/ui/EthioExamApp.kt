@@ -78,7 +78,7 @@ fun EthioExamApp(
 
     Scaffold(
         bottomBar = {
-            NavigationBar(containerColor = Color(0xFF123D31)) {
+            NavigationBar(containerColor = Color(0xFF0B2D78)) {
                 Tab.entries.forEachIndexed { index, item ->
                     NavigationBarItem(
                         selected = tab == item,
@@ -92,7 +92,7 @@ fun EthioExamApp(
                                     modifier = Modifier.size(48.dp).background(Color(0xFFD6A63D), CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Filled.AutoStories, contentDescription = "Study", tint = Color(0xFF18221F), modifier = Modifier.size(27.dp))
+                                    Icon(Icons.Filled.AutoStories, contentDescription = "Study", tint = Color(0xFF071B4A), modifier = Modifier.size(27.dp))
                                 }
                             } else {
                                 val navIcon = when (item) {
@@ -102,7 +102,7 @@ fun EthioExamApp(
                                     Tab.PROFILE -> Icons.Filled.Person
                                     Tab.STUDY -> Icons.Filled.AutoStories
                                 }
-                                Icon(navIcon, contentDescription = item.label, tint = if (tab == item) Color(0xFFD6A63D) else Color(0xFFB7C8BE), modifier = Modifier.size(22.dp))
+                                Icon(navIcon, contentDescription = item.label, tint = if (tab == item) Color(0xFFD6A63D) else Color(0xFFCBD9F5), modifier = Modifier.size(22.dp))
                             }
                         },
                         label = {
@@ -117,7 +117,7 @@ fun EthioExamApp(
                 }
             }
         },
-        containerColor = Color(0xFF18221F)
+        containerColor = Color(0xFF071B4A)
     ) { padding ->
         when (tab) {
             Tab.PRACTICE -> PracticeScreen(padding, practiceSubject)
@@ -143,14 +143,14 @@ private fun HomeScreen(padding: PaddingValues, onSubjects: () -> Unit, onPapers:
         Text("ETHIO EXAM PREP", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Spacer(Modifier.height(18.dp))
         Text("Your exam. Your future.", color = Color(0xFFF4F1E8), fontSize = 29.sp, fontWeight = FontWeight.Bold)
-        Text("Prepare with focus, wherever you are.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 8.dp))
+        Text("Prepare with focus, wherever you are.", color = Color(0xFFCBD9F5), modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.height(24.dp))
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF123D31)), shape = RoundedCornerShape(22.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF0B2D78)), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.padding(20.dp)) {
                 Text("GRADE 12", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold)
                 Text("Build confidence one lesson at a time.", color = Color(0xFFF4F1E8), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 10.dp))
-                Text("Choose your stream and start studying.", color = Color(0xFFB7C8BE))
-                Button(onClick = onSubjects, modifier = Modifier.padding(top = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))) { Text("Explore subjects") }
+                Text("Choose your stream and start studying.", color = Color(0xFFCBD9F5))
+                Button(onClick = onSubjects, modifier = Modifier.padding(top = 14.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))) { Text("Explore subjects") }
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -158,16 +158,16 @@ private fun HomeScreen(padding: PaddingValues, onSubjects: () -> Unit, onPapers:
         Spacer(Modifier.height(10.dp))
         ActionCard("Past examination papers", "Browse Ethiopian examination papers from 2016 EC through 2018 EC.", onPapers)
         Spacer(Modifier.weight(1f))
-        Text("Offline starter practice • English interface", color = Color(0xFF9EAEA5), fontSize = 12.sp)
+        Text("Offline starter practice • English interface", color = Color(0xFFAFC3E9), fontSize = 12.sp)
     }
 }
 
 @Composable
 private fun ActionCard(title: String, subtitle: String, action: () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(18.dp), onClick = action) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)), shape = RoundedCornerShape(18.dp), onClick = action) {
         Column(Modifier.fillMaxWidth().padding(18.dp)) {
             Text(title, color = Color(0xFFF4F1E8), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-            Text(subtitle, color = Color(0xFFB7C8BE), fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))
+            Text(subtitle, color = Color(0xFFCBD9F5), fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))
         }
     }
 }
@@ -179,7 +179,7 @@ private fun SubjectsScreen(padding: PaddingValues, stream: Stream, onStream: (St
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Stream.entries.forEach { item ->
-                Button(onClick = { onStream(item); onSelected(null) }, colors = ButtonDefaults.buttonColors(containerColor = if (stream == item) Color(0xFFD6A63D) else Color(0xFF30463C), contentColor = if (stream == item) Color(0xFF18221F) else Color.White)) { Text(item.title, fontSize = 11.sp) }
+                Button(onClick = { onStream(item); onSelected(null) }, colors = ButtonDefaults.buttonColors(containerColor = if (stream == item) Color(0xFFD6A63D) else Color(0xFF1B55C5), contentColor = if (stream == item) Color(0xFF071B4A) else Color.White)) { Text(item.title, fontSize = 11.sp) }
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -188,8 +188,8 @@ private fun SubjectsScreen(padding: PaddingValues, stream: Stream, onStream: (St
                 items(stream.subjects) { subject -> ActionCard(subject, "Open starter practice for $subject.", { onSelected(subject) }) }
             }
         } else {
-            Text("Practice questions for $selected", color = Color(0xFFB7C8BE))
-            Button(onClick = onPractice, modifier = Modifier.padding(top = 16.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))) { Text("Start practice") }
+            Text("Practice questions for $selected", color = Color(0xFFCBD9F5))
+            Button(onClick = onPractice, modifier = Modifier.padding(top = 16.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))) { Text("Start practice") }
             Button(onClick = { onSelected(null) }, modifier = Modifier.padding(top = 8.dp)) { Text("Back to subjects") }
         }
     }
@@ -222,48 +222,48 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
         Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("PRACTICE MODE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Text(preferredSubject ?: "Mixed subjects", color = Color(0xFFF4F1E8), fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(18.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Question set coming soon", color = Color(0xFFF4F1E8), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    Text("There are no original practice questions for this subject in the current build yet. We will not replace them with unrelated questions or label invented content as an official exam.", color = Color(0xFFB7C8BE), fontSize = 13.sp)
+                    Text("There are no original practice questions for this subject in the current build yet. We will not replace them with unrelated questions or label invented content as an official exam.", color = Color(0xFFCBD9F5), fontSize = 13.sp)
                 }
             }
-            Text("Choose another subject or return to Study to continue.", color = Color(0xFFB7C8BE), fontSize = 13.sp)
+            Text("Choose another subject or return to Study to continue.", color = Color(0xFFCBD9F5), fontSize = 13.sp)
         }
     } else Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
         Text("PRACTICE MODE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Spacer(Modifier.height(10.dp))
         Text(preferredSubject ?: "Mixed subjects", color = Color(0xFFF4F1E8), fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Text("Original starter questions • not official past-paper content", color = Color(0xFF9EAEA5), fontSize = 11.sp, modifier = Modifier.padding(top = 3.dp))
+        Text("Original starter questions • not official past-paper content", color = Color(0xFFAFC3E9), fontSize = 11.sp, modifier = Modifier.padding(top = 3.dp))
         if (finished) {
             Spacer(Modifier.height(28.dp))
             Text("Practice complete", color = Color(0xFFF4F1E8), fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Text("Your score: $score / ${available.size}", color = Color(0xFFD6A63D), fontSize = 22.sp, modifier = Modifier.padding(top = 12.dp))
             Button(onClick = { practiceRound++; questionIndex = 0; chosen = -1; score = 0; finished = false }, modifier = Modifier.padding(top = 20.dp)) { Text("Try again") }
         } else {
-            Text("Question ${questionIndex + 1} of ${available.size}", color = Color(0xFFB7C8BE), modifier = Modifier.padding(vertical = 12.dp))
+            Text("Question ${questionIndex + 1} of ${available.size}", color = Color(0xFFCBD9F5), modifier = Modifier.padding(vertical = 12.dp))
             Text(question.prompt, color = Color(0xFFF4F1E8), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(18.dp))
             question.choices.forEachIndexed { index, choice ->
                 val selected = chosen == index
-                val background = if (selected) Color(0xFFD6A63D) else Color(0xFF24332D)
+                val background = if (selected) Color(0xFFD6A63D) else Color(0xFF123F9E)
                 Card(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 9.dp),
                     colors = CardDefaults.cardColors(containerColor = background),
                     shape = RoundedCornerShape(14.dp),
                     onClick = { if (chosen == -1) chosen = index }
                 ) {
-                    Text("${('A' + index)}. $choice", color = if (selected) Color(0xFF18221F) else Color(0xFFF4F1E8), modifier = Modifier.padding(16.dp), fontSize = 16.sp)
+                    Text("${('A' + index)}. $choice", color = if (selected) Color(0xFF071B4A) else Color(0xFFF4F1E8), modifier = Modifier.padding(16.dp), fontSize = 16.sp)
                 }
             }
             if (chosen != -1) {
                 val correct = chosen == question.answerIndex
                 if (correct && chosen != -1) {
-                    Text("Correct", color = Color(0xFF8FD3A8), fontWeight = FontWeight.Bold)
+                    Text("Correct", color = Color(0xFF72D6B0), fontWeight = FontWeight.Bold)
                 } else {
-                    Text("Not quite. Correct answer: ${question.choices[question.answerIndex]}", color = Color(0xFFFFC078), fontWeight = FontWeight.Bold)
+                    Text("Not quite. Correct answer: ${question.choices[question.answerIndex]}", color = Color(0xFFFFC96B), fontWeight = FontWeight.Bold)
                 }
-                Text(question.explanation, color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 6.dp))
+                Text(question.explanation, color = Color(0xFFCBD9F5), modifier = Modifier.padding(top = 6.dp))
                 Button(onClick = { saved = !saved; studyStore.setBookmarked(question.id, saved) }, modifier = Modifier.padding(top = 8.dp)) { Text(if (saved) "Remove bookmark" else "Save question") }
                 Button(
                     onClick = {
@@ -275,7 +275,7 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
                         } else questionIndex++
                     },
                     modifier = Modifier.padding(top = 14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))
                 ) { Text(if (questionIndex == available.lastIndex) "Finish practice" else "Next question") }
             }
         }
@@ -295,13 +295,13 @@ private fun SavedQuestionsScreen(padding: PaddingValues, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
         TextButton(onClick = onBack) { Text("‹  Back to profile", color = Color(0xFFD6A63D)) }
         Text("Revision center", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Text("Your saved questions and questions you have answered incorrectly.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 6.dp, bottom = 16.dp))
+        Text("Your saved questions and questions you have answered incorrectly.", color = Color(0xFFCBD9F5), modifier = Modifier.padding(top = 6.dp, bottom = 16.dp))
         Text("BOOKMARKED", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
             items(savedIds.toList()) { id ->
                 val q = byId[id]
                 if (q != null) {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D))) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E))) {
                         Column(Modifier.fillMaxWidth().padding(14.dp)) {
                             Text(q.subject, color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Text(q.prompt, color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 4.dp))
@@ -317,12 +317,12 @@ private fun SavedQuestionsScreen(padding: PaddingValues, onBack: () -> Unit) {
             items(incorrectIds.toList()) { id ->
                 val q = byId[id]
                 if (q != null) {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D))) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E))) {
                         Column(Modifier.fillMaxWidth().padding(14.dp)) {
                             Text(q.subject, color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Text(q.prompt, color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 4.dp))
-                            Text("Correct answer: ${q.choices[q.answerIndex]}", color = Color(0xFF8FD3A8), modifier = Modifier.padding(top = 5.dp))
-                            Text(q.explanation, color = Color(0xFFB7C8BE), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                            Text("Correct answer: ${q.choices[q.answerIndex]}", color = Color(0xFF72D6B0), modifier = Modifier.padding(top = 5.dp))
+                            Text(q.explanation, color = Color(0xFFCBD9F5), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                         }
                     }
                 }
@@ -339,7 +339,7 @@ private fun PapersScreen(padding: PaddingValues) {
         Text("ETHIOPIAN EXAM ARCHIVE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
         Text(selectedYear?.toString() ?: "Past examination papers", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
         if (selectedYear == null) {
-            Text("Browse past Ethiopian examination years from 2016 EC through 2018 EC. The 2019 EC examination (2026 GC) is coming soon because it has not yet been released.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(bottom = 16.dp))
+            Text("Browse past Ethiopian examination years from 2016 EC through 2018 EC. The 2019 EC examination (2026 GC) is coming soon because it has not yet been released.", color = Color(0xFFCBD9F5), modifier = Modifier.padding(bottom = 16.dp))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(StudyCatalog.archiveYears) { year ->
                     ActionCard("Examination year ${year.label}", year.note) { selectedYear = year.ethiopianYear }
@@ -349,7 +349,7 @@ private fun PapersScreen(padding: PaddingValues) {
                 }
             }
         } else {
-            Text(if (selectedYear == 2019) "COMING SOON" else "PAST EXAMINATION YEAR", color = Color(0xFFB7C8BE), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(if (selectedYear == 2019) "COMING SOON" else "PAST EXAMINATION YEAR", color = Color(0xFFCBD9F5), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(if (selectedYear == 2019) "The 2019 EC Ethiopian examination (2026 GC) has not been officially released yet. Papers will appear here only after release and verification." else "No third-party paper has been independently verified or imported into this app for $selectedYear EC.", color = Color(0xFFD6A63D), modifier = Modifier.padding(top = 12.dp, bottom = 18.dp))
 
             if (selectedYear?.let { it in 2016..2018 } == true) {
@@ -365,14 +365,14 @@ private fun PapersScreen(padding: PaddingValues) {
                     else -> "Paper listings are available from the external provider."
                 }
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("EXTERNAL GRADE 12 ARCHIVE", color = Color(0xFFE6C879), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         Text(providerSummary, color = Color(0xFFF4F1E8), fontSize = 12.sp)
-                        Text("Source: Temari.et (independent third party, not MoE/EAES). These are provider-reported listings, not papers verified or imported by ETHIO EXAM PREP. Open the source to inspect each paper and its answer file.", color = Color(0xFFB7C8BE), fontSize = 12.sp)
+                        Text("Source: Temari.et (independent third party, not MoE/EAES). These are provider-reported listings, not papers verified or imported by ETHIO EXAM PREP. Open the source to inspect each paper and its answer file.", color = Color(0xFFCBD9F5), fontSize = 12.sp)
                         TextButton(onClick = {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(externalArchiveUrl)))
                         }) { Text("Open external $selectedYear EC archive", color = Color(0xFFD6A63D)) }
@@ -380,8 +380,8 @@ private fun PapersScreen(padding: PaddingValues) {
                 }
             }
 
-            Text("The in-app archive will show a paper as verified only after its original document, exam year, subject, stream and answer key have been checked.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 12.dp))
-            Button(onClick = { selectedYear = null }, modifier = Modifier.padding(top = 20.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))) { Text("Back to all years") }
+            Text("The in-app archive will show a paper as verified only after its original document, exam year, subject, stream and answer key have been checked.", color = Color(0xFFCBD9F5), modifier = Modifier.padding(top = 12.dp))
+            Button(onClick = { selectedYear = null }, modifier = Modifier.padding(top = 20.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))) { Text("Back to all years") }
         }
     }
 }
@@ -428,7 +428,7 @@ private fun ProfileScreen(
         Spacer(Modifier.height(12.dp))
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)),
             shape = RoundedCornerShape(20.dp)
         ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -442,7 +442,7 @@ private fun ProfileScreen(
                 if (!auth.isConfigured()) {
                     Text(
                         "Supabase project URL and public anon key are required. No demo account is created and your local study data remains on this device.",
-                        color = Color(0xFFB7C8BE), fontSize = 12.sp
+                        color = Color(0xFFCBD9F5), fontSize = 12.sp
                     )
                 }
                 if (isPasswordRecovery) {
@@ -466,7 +466,7 @@ private fun ProfileScreen(
                             }
                         },
                         enabled = !authBusy && auth.isConfigured() && newPassword.length >= 8,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))
                     ) { Text(if (authBusy) "Please wait…" else "Update password") }
                 }
                 OutlinedTextField(
@@ -506,7 +506,7 @@ private fun ProfileScreen(
                         },
                         enabled = !authBusy && auth.isConfigured() && email.isNotBlank() && password.isNotBlank(),
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F))
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A))
                     ) {
                         Text(if (authBusy) "Please wait…" else if (registering) "Create account" else "Sign in")
                     }
@@ -581,7 +581,7 @@ private fun ProfileScreen(
         Text("RECENT ACTIVITY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
         AttemptHistory(recentAttempts)
         ActionCard("Open revision center", "Review bookmarked questions and questions you answered incorrectly.", { showRevision = true })
-        Text("Study history is always saved on this device first. Cloud synchronization requires the Supabase project credentials and all database migrations to be configured and tested.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp))
+        Text("Study history is always saved on this device first. Cloud synchronization requires the Supabase project credentials and all database migrations to be configured and tested.", color = Color(0xFFCBD9F5), modifier = Modifier.padding(top = 14.dp))
     }
 }
 
@@ -618,15 +618,15 @@ private fun StudyScreen(
                                 modifier = Modifier.size(46.dp).background(Color(0xFFD6A63D), RoundedCornerShape(15.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("E", color = Color(0xFF123D31), fontSize = 27.sp, fontWeight = FontWeight.Black)
+                                Text("E", color = Color(0xFF0B2D78), fontSize = 27.sp, fontWeight = FontWeight.Black)
                             }
                             Column {
                                 Text("ETHIO EXAM PREP", color = Color(0xFFF4F1E8), fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                                Text("LEARN • PRACTISE • ACHIEVE", color = Color(0xFFB7C8BE), fontSize = 9.sp, letterSpacing = 1.2.sp)
+                                Text("LEARN • PRACTISE • ACHIEVE", color = Color(0xFFCBD9F5), fontSize = 9.sp, letterSpacing = 1.2.sp)
                             }
                         }
                         Box(
-                            modifier = Modifier.size(42.dp).background(Color(0xFF24332D), CircleShape).clickable(onClick = onProfile),
+                            modifier = Modifier.size(42.dp).background(Color(0xFF123F9E), CircleShape).clickable(onClick = onProfile),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(Icons.Filled.Person, contentDescription = "Student profile", tint = Color(0xFFD6A63D))
@@ -637,13 +637,13 @@ private fun StudyScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("WELCOME TO YOUR STUDY SPACE", color = Color(0xFFD6A63D), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
                         Text("Your future is\nworth preparing for.", color = Color(0xFFF4F1E8), fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
-                        Text("Build confidence with focused learning and exam practice.", color = Color(0xFFB7C8BE), fontSize = 14.sp)
+                        Text("Build confidence with focused learning and exam practice.", color = Color(0xFFCBD9F5), fontSize = 14.sp)
                     }
                 }
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF123D31)),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF0B2D78)),
                         shape = RoundedCornerShape(24.dp)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -652,7 +652,7 @@ private fun StudyScreen(
                             Text("Choose your grade, explore your subjects and keep moving toward your goal.", color = Color(0xFFD4E0D8), fontSize = 13.sp)
                             Button(
                                 onClick = { selectedSubject = subjects.firstOrNull() },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F)),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A)),
                                 shape = RoundedCornerShape(13.dp)
                             ) {
                                 Text("Continue learning", fontWeight = FontWeight.Bold)
@@ -678,8 +678,8 @@ private fun StudyScreen(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(13.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (selected) Color(0xFFD6A63D) else Color(0xFF24332D),
-                                        contentColor = if (selected) Color(0xFF18221F) else Color(0xFFF4F1E8)
+                                        containerColor = if (selected) Color(0xFFD6A63D) else Color(0xFF123F9E),
+                                        contentColor = if (selected) Color(0xFF071B4A) else Color(0xFFF4F1E8)
                                     ),
                                     contentPadding = PaddingValues(vertical = 12.dp, horizontal = 4.dp)
                                 ) {
@@ -689,7 +689,7 @@ private fun StudyScreen(
                         }
                         Text(
                             if (grade >= 11) "Choose your academic stream" else "General secondary curriculum",
-                            color = Color(0xFFB7C8BE), fontSize = 12.sp
+                            color = Color(0xFFCBD9F5), fontSize = 12.sp
                         )
                         if (grade >= 11) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -700,7 +700,7 @@ private fun StudyScreen(
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (selected) Color(0xFF456B58) else Color(0xFF24332D),
+                                            containerColor = if (selected) Color(0xFF456B58) else Color(0xFF123F9E),
                                             contentColor = Color(0xFFF4F1E8)
                                         ),
                                         contentPadding = PaddingValues(vertical = 10.dp, horizontal = 8.dp)
@@ -720,7 +720,7 @@ private fun StudyScreen(
                     ) {
                         Column {
                             Text("Explore your subjects", color = Color(0xFFF4F1E8), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                            Text(if (grade >= 11) "${stream.title} • Grade $grade" else "Grade $grade", color = Color(0xFFB7C8BE), fontSize = 12.sp)
+                            Text(if (grade >= 11) "${stream.title} • Grade $grade" else "Grade $grade", color = Color(0xFFCBD9F5), fontSize = 12.sp)
                         }
                         Text("${subjects.size} subjects", color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
@@ -728,7 +728,7 @@ private fun StudyScreen(
                 items(subjects) { subject ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)),
                         shape = RoundedCornerShape(17.dp),
                         onClick = { selectedSubject = subject }
                     ) {
@@ -738,7 +738,7 @@ private fun StudyScreen(
                             horizontalArrangement = Arrangement.spacedBy(13.dp)
                         ) {
                             Box(
-                                modifier = Modifier.size(42.dp).background(Color(0xFF30463C), RoundedCornerShape(13.dp)),
+                                modifier = Modifier.size(42.dp).background(Color(0xFF1B55C5), RoundedCornerShape(13.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(subject.take(1), color = Color(0xFFD6A63D), fontSize = 19.sp, fontWeight = FontWeight.Bold)
@@ -749,7 +749,7 @@ private fun StudyScreen(
                                 Text(
                                     if (questionCount > 0) "$questionCount original practice questions available"
                                     else "Practice questions and verified textbook coming soon",
-                                    color = Color(0xFFB7C8BE), fontSize = 11.sp
+                                    color = Color(0xFFCBD9F5), fontSize = 11.sp
                                 )
                             }
                             Text("›", color = Color(0xFFD6A63D), fontSize = 27.sp, fontWeight = FontWeight.Light)
@@ -769,24 +769,24 @@ private fun StudyScreen(
             TextButton(onClick = { selectedSubject = null }) { Text("‹  Back to study space", color = Color(0xFFD6A63D)) }
             Text("GRADE $grade", color = Color(0xFFD6A63D), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Text(selectedSubject!!, color = Color(0xFFF4F1E8), fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
-            Text(if (grade >= 11) stream.title else "General curriculum", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 5.dp))
+            Text(if (grade >= 11) stream.title else "General curriculum", color = Color(0xFFCBD9F5), modifier = Modifier.padding(top = 5.dp))
             val availablePracticeQuestions = practiceCounts[selectedSubject!!] ?: 0
             Text(
                 if (availablePracticeQuestions > 0) "$availablePracticeQuestions original practice questions are available in this build."
                 else "A subject-specific practice set has not been added yet. No unrelated questions will be substituted.",
-                color = Color(0xFFB7C8BE), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp)
+                color = Color(0xFFCBD9F5), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp)
             )
             Button(
                 onClick = { onPracticeSubject(selectedSubject!!) },
                 modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF18221F)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD6A63D), contentColor = Color(0xFF071B4A)),
                 shape = RoundedCornerShape(13.dp)
             ) {
                 Text("Practice this subject", fontWeight = FontWeight.Bold)
             }
             Card(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)),
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -794,7 +794,7 @@ private fun StudyScreen(
                     Text("Your learning materials belong here.", color = Color(0xFFF4F1E8), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                     Text(
                         "Open the Ministry-linked textbook PDF and use the chapter outline where one has been verified. Older archive books are clearly marked so they are not mistaken for current curriculum editions.",
-                        color = Color(0xFFB7C8BE), fontSize = 13.sp
+                        color = Color(0xFFCBD9F5), fontSize = 13.sp
                     )
                     val textbookResources = TextbookCatalog.resourcesFor(grade, selectedSubject!!)
                     if (textbookResources.isEmpty()) {
@@ -809,11 +809,11 @@ private fun StudyScreen(
                                 Text(
                                     if (resource.currentCurriculumEdition) "CURRENT CURRICULUM SOURCE"
                                     else "MINISTRY ARCHIVE SOURCE · EDITION CHECK REQUIRED",
-                                    color = if (resource.currentCurriculumEdition) Color(0xFF8FD3A8) else Color(0xFFE6C879),
+                                    color = if (resource.currentCurriculumEdition) Color(0xFF72D6B0) else Color(0xFFE6C879),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Text(resource.sourceNote, color = Color(0xFFB7C8BE), fontSize = 11.sp)
+                                Text(resource.sourceNote, color = Color(0xFFCBD9F5), fontSize = 11.sp)
                                 if (resource.chapters.isNotEmpty()) {
                                     Text("CHAPTER OUTLINE", color = Color(0xFFD6A63D), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     resource.chapters.forEach { chapter ->
@@ -889,7 +889,7 @@ private fun ProgressScreen(padding: PaddingValues) {
         Text("Your saved questions: ${stats.bookmarkedQuestions}", color = Color(0xFFF4F1E8))
         Text("RECENT ACTIVITY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
         AttemptHistory(recentAttempts)
-        Text("These figures come from practice and exam activity recorded on this device.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 8.dp))
+        Text("These figures come from practice and exam activity recorded on this device.", color = Color(0xFFCBD9F5), modifier = Modifier.padding(top = 8.dp))
     }
 }
 
@@ -897,19 +897,19 @@ private fun ProgressScreen(padding: PaddingValues) {
 @Composable
 private fun AttemptHistory(attempts: List<et.ethioexamprep.data.ExamAttempt>) {
     if (attempts.isEmpty()) {
-        Text("No completed examinations yet. Your results will appear here after your first mock exam.", color = Color(0xFFB7C8BE), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+        Text("No completed examinations yet. Your results will appear here after your first mock exam.", color = Color(0xFFCBD9F5), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             attempts.forEach { attempt ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(15.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)), shape = RoundedCornerShape(15.dp)) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(if (attempt.mode == "mock_exam") "Mock examination" else attempt.mode.replace('_', ' ').replaceFirstChar { it.uppercase() }, color = Color(0xFFF4F1E8), fontWeight = FontWeight.SemiBold)
-                            Text("${attempt.subject} • ${SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(attempt.completedAt))}", color = Color(0xFFB7C8BE), fontSize = 11.sp)
+                            Text("${attempt.subject} • ${SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(attempt.completedAt))}", color = Color(0xFFCBD9F5), fontSize = 11.sp)
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text("${attempt.correctCount}/${attempt.questionCount}", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                            Text("${attempt.scorePercent}%", color = Color(0xFFB7C8BE), fontSize = 11.sp)
+                            Text("${attempt.scorePercent}%", color = Color(0xFFCBD9F5), fontSize = 11.sp)
                         }
                     }
                 }
@@ -920,9 +920,9 @@ private fun AttemptHistory(attempts: List<et.ethioexamprep.data.ExamAttempt>) {
 
 @Composable
 private fun StatCard(title: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(18.dp)) {
+    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)), shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(title, color = Color(0xFFB7C8BE), fontSize = 12.sp)
+            Text(title, color = Color(0xFFCBD9F5), fontSize = 12.sp)
             Text(value, color = Color(0xFFD6A63D), fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 5.dp))
         }
     }
