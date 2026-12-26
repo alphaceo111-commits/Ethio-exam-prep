@@ -5,7 +5,6 @@ import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Email
-import io.github.jan.supabase.plugins.PluginManager
 
 /**
  * Supabase Auth adapter. The public anon/publishable key is supplied at build time;
