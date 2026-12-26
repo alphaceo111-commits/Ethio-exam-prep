@@ -56,9 +56,11 @@ fun MockExamScreen(scaffoldPadding: PaddingValues) {
     val draft = remember(context) { studyStore.loadExamDraft() }
     val questionLookup = PracticeBank.questions.associateBy { it.id }
     val questions = remember {
-        draft?.questionIds?.mapNotNull { questionLookup[it] }
-            ?.takeIf { it.size == draft.questionIds.size && it.isNotEmpty() }
-            ?: PracticeBank.questions.shuffled().take(8)
+        val restored = draft?.let { saved ->
+            saved.questionIds.mapNotNull { questionLookup[it] }
+                .takeIf { it.size == saved.questionIds.size && it.isNotEmpty() }
+        }
+        restored ?: PracticeBank.questions.shuffled().take(8)
     }
     val answers = remember {
         mutableStateListOf<Int>().apply {
