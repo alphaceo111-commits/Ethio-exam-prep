@@ -151,34 +151,67 @@ fun EthioExamApp(
 
 @Composable
 private fun BrandSplashScreen() {
-    Column(
+    Box(
         modifier = Modifier.fillMaxSize().background(
-            androidx.compose.ui.graphics.Brush.verticalGradient(
-                listOf(Color(0xFF06143B), Color(0xFF0B2D78), Color(0xFF06143B))
+            androidx.compose.ui.graphics.Brush.linearGradient(
+                colors = listOf(Color(0xFF030B20), Color(0xFF0A2455), Color(0xFF102F68), Color(0xFF050D25)),
+                start = androidx.compose.ui.geometry.Offset(0f, 0f),
+                end = androidx.compose.ui.geometry.Offset(1100f, 1900f)
             )
-        ).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+        )
     ) {
-        Spacer(Modifier.height(12.dp))
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(id = et.ethioexamprep.R.drawable.ic_launcher),
-                contentDescription = "ETHIO EXAM PREP emblem",
-                modifier = Modifier.size(164.dp)
+        Box(Modifier.fillMaxWidth().height(310.dp).align(Alignment.TopCenter).background(
+            androidx.compose.ui.graphics.Brush.radialGradient(
+                colors = listOf(Color(0x553B83D8), Color.Transparent),
+                radius = 620f
             )
-            Text("ETHIO EXAM PREP", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-            Text("Learn • Practise • Succeed", color = Color(0xFFE6C879), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(18.dp))
-            androidx.compose.material3.CircularProgressIndicator(
-                color = Color(0xFFD6A63D),
-                trackColor = Color(0xFF31559A),
-                strokeWidth = 3.dp,
-                modifier = Modifier.size(34.dp)
-            )
-            Text("Preparing your learning space…", color = Color(0xFFCBD9F5), fontSize = 13.sp)
+        ))
+        Box(Modifier.size(270.dp).align(Alignment.TopEnd).background(Color(0x142F80D8), CircleShape))
+        Box(Modifier.size(220.dp).align(Alignment.BottomStart).background(Color(0x12D6A63D), CircleShape))
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 30.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(34.dp).background(Color(0x22D6A63D), RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
+                    Text("A", color = Color(0xFFE6C879), fontWeight = FontWeight.Black, fontSize = 19.sp)
+                }
+                Text("ALPHA EDUCATION", color = Color(0xFFB8C9E8), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(start = 10.dp))
+                Spacer(Modifier.weight(1f))
+                Text("ETHIOPIA", color = Color(0xFFE6C879), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Box(
+                    Modifier.size(204.dp).background(
+                        androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0x443F8FE8), Color(0x143F8FE8), Color.Transparent)),
+                        CircleShape
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(Modifier.size(174.dp).background(Color(0x1AD6A63D), CircleShape).padding(5.dp)) {
+                        androidx.compose.foundation.Image(
+                            painter = androidx.compose.ui.res.painterResource(id = et.ethioexamprep.R.drawable.ic_launcher),
+                            contentDescription = "ETHIO EXAM PREP emblem",
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+                Text("ETHIO EXAM PREP", color = Color(0xFFFFFDF7), fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                Text("YOUR FUTURE STARTS WITH KNOWLEDGE", color = Color(0xFFE6C879), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+                Text("Learn  •  Practise  •  Succeed", color = Color(0xFFCFDDF5), fontSize = 14.sp)
+                Spacer(Modifier.height(14.dp))
+                androidx.compose.material3.CircularProgressIndicator(
+                    color = Color(0xFFE0B64E), trackColor = Color(0xFF31507F),
+                    strokeWidth = 3.dp, modifier = Modifier.size(34.dp)
+                )
+                Text("Preparing your learning space…", color = Color(0xFFB8C9E8), fontSize = 12.sp)
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x335F83B8)))
+                Text("POWERED BY ALPHA", color = Color(0xFFE0B64E), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.4.sp, modifier = Modifier.padding(top = 8.dp))
+            }
         }
-        Text("POWERED BY ALPHA", color = Color(0xFFD6A63D), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
     }
 }
 
@@ -468,20 +501,40 @@ private fun ProfileScreen(
 
     if (showRevision) {
         SavedQuestionsScreen(padding) { showRevision = false }
-    } else Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp)) {
-        Text("Your learning profile", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(12.dp))
+    } else Column(
+        Modifier.fillMaxSize().background(
+            androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(Color(0xFF030B20), Color(0xFF0A2455), Color(0xFF071735))
+            )
+        ).padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(if (signedInThisSession) "STUDENT SPACE" else "WELCOME BACK", color = Color(0xFFE6C879), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text(if (signedInThisSession) "Your learning profile" else "Your next chapter\nstarts here.", color = Color(0xFFFFFDF7), fontSize = 29.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+                Text(if (signedInThisSession) "Keep your preparation moving forward." else "Sign in or create your student account.", color = Color(0xFFB8C9E8), fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp))
+            }
+            Box(Modifier.size(66.dp).background(Color(0x22D6A63D), RoundedCornerShape(20.dp)).padding(8.dp), contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(id = et.ethioexamprep.R.drawable.ic_launcher),
+                    contentDescription = "ETHIO EXAM PREP",
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF123F9E)),
-            shape = RoundedCornerShape(20.dp)
+            colors = CardDefaults.cardColors(containerColor = Color(0xF20B1E43)),
+            shape = RoundedCornerShape(26.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
         ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("YOUR ACCOUNT", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(if (signedInThisSession) "YOUR ACCOUNT" else "STUDENT ACCOUNT", color = Color(0xFFE6C879), fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.7.sp)
                 Text(
                     if (!auth.isConfigured()) "Cloud account service is not configured."
-                    else if (signedInThisSession) "Signed in for this session."
-                    else "Create an account or sign in to begin account-based study.",
+                    else if (signedInThisSession) "You're signed in. Your learning journey is ready."
+                    else "Access your study space, practice and exam preparation.",
                     color = Color(0xFFF4F1E8), fontSize = 13.sp
                 )
                 if (!auth.isConfigured()) {
@@ -615,6 +668,7 @@ private fun ProfileScreen(
                 }
             }
         }
+        if (signedInThisSession) {
         Spacer(Modifier.height(16.dp))
         Text("Saved on this device", color = Color(0xFFD6A63D), fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(12.dp))
@@ -627,6 +681,7 @@ private fun ProfileScreen(
         AttemptHistory(recentAttempts)
         ActionCard("Open revision center", "Review bookmarked questions and questions you answered incorrectly.", { showRevision = true })
         Text("Study history is always saved on this device first. Cloud synchronization requires the Supabase project credentials and all database migrations to be configured and tested.", color = Color(0xFFCBD9F5), modifier = Modifier.padding(top = 14.dp))
+        }
     }
 }
 
