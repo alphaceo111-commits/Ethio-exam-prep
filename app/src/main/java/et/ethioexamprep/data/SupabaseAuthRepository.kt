@@ -11,6 +11,8 @@ import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.serialization.SerialName
 import java.time.Instant
 import et.ethioexamprep.data.ExamAttempt
@@ -103,13 +105,33 @@ class SupabaseAuthRepository {
         }
     }
 
-    suspend fun register(emailAddress: String, passwordValue: String) {
+    suspend fun register(
+        displayName: String,
+        usernameValue: String,
+        gradeValue: Int,
+        streamValue: String,
+        emailAddress: String,
+        passwordValue: String
+    ) {
         requireConfigured()
+        require(displayName.trim().length >= 2) { "Enter your full display name." }
+        val normalizedUsername = usernameValue.trim().lowercase()
+        require(normalizedUsername.matches(Regex("^[a-z0-9_]{3,20}$"))) {
+            "Username must be 3–20 characters using letters, numbers or underscores."
+        }
+        require(gradeValue in 9..12) { "Choose a grade from 9 to 12." }
+        require(streamValue in setOf("natural", "social")) { "Choose your academic stream." }
         require(emailAddress.isNotBlank()) { "Enter your email address." }
         require(passwordValue.length >= 8) { "Use a password with at least 8 characters." }
         client!!.auth.signUpWith(Email, redirectUrl = AUTH_REDIRECT_URL) {
             this.email = emailAddress.trim()
             this.password = passwordValue
+            data = buildJsonObject {
+                put("display_name", displayName.trim())
+                put("username", normalizedUsername)
+                put("grade", gradeValue)
+                put("stream", streamValue)
+            }
         }
         client!!.auth.awaitInitialization()
     }
