@@ -41,6 +41,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import et.ethioexamprep.data.PracticeBank
 import et.ethioexamprep.data.PracticeQuestion
 import et.ethioexamprep.data.LocalStudyStore
@@ -337,7 +340,9 @@ private fun PapersScreen(padding: PaddingValues) {
 @Composable
 private fun ProfileScreen(padding: PaddingValues) {
     val context = LocalContext.current
-    val stats = remember(context) { LocalStudyStore(context).stats() }
+    val store = remember(context) { LocalStudyStore(context) }
+    val stats = remember(context) { store.stats() }
+    val recentAttempts = remember(context) { store.recentAttempts(6) }
     var showRevision by remember { mutableStateOf(false) }
     if (showRevision) {
         SavedQuestionsScreen(padding) { showRevision = false }
@@ -351,6 +356,8 @@ private fun ProfileScreen(padding: PaddingValues) {
         Text("Correct answers: ${stats.correctAnswers}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
         Text("Accuracy: ${stats.accuracyPercent}%", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
         Text("Bookmarked questions: ${stats.bookmarkedQuestions}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
+        Text("RECENT EXAM HISTORY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+        AttemptHistory(recentAttempts)
         ActionCard("Open revision center", "Review bookmarked questions and questions you answered incorrectly.", { showRevision = true })
         Text("Progress is stored locally on this device. Account sync is not connected yet.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp))
     }
@@ -578,8 +585,10 @@ private fun MockExamHubScreen(padding: PaddingValues) {
 @Composable
 private fun ProgressScreen(padding: PaddingValues) {
     val context = LocalContext.current
-    val stats = remember(context) { LocalStudyStore(context).stats() }
-    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+    val store = remember(context) { LocalStudyStore(context) }
+    val stats = remember(context) { store.stats() }
+    val recentAttempts = remember(context) { store.recentAttempts(8) }
+    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp).verticalScroll(rememberScrollState())) {
         Text("YOUR PROGRESS", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Text("See how your preparation is improving.", color = Color(0xFFF4F1E8), fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -593,7 +602,34 @@ private fun ProgressScreen(padding: PaddingValues) {
         }
         Spacer(Modifier.height(16.dp))
         Text("Your saved questions: ${stats.bookmarkedQuestions}", color = Color(0xFFF4F1E8))
+        Text("RECENT EXAM HISTORY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
+        AttemptHistory(recentAttempts)
         Text("These figures come from practice and exam activity recorded on this device.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+
+@Composable
+private fun AttemptHistory(attempts: List<et.ethioexamprep.data.ExamAttempt>) {
+    if (attempts.isEmpty()) {
+        Text("No completed examinations yet. Your results will appear here after your first mock exam.", color = Color(0xFFB7C8BE), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            attempts.forEach { attempt ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(15.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(if (attempt.mode == "mock_exam") "Mock examination" else attempt.mode.replace('_', ' ').replaceFirstChar { it.uppercase() }, color = Color(0xFFF4F1E8), fontWeight = FontWeight.SemiBold)
+                            Text("${attempt.subject} • ${SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(attempt.completedAt))}", color = Color(0xFFB7C8BE), fontSize = 11.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("${attempt.correctCount}/${attempt.questionCount}", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text("${attempt.scorePercent}%", color = Color(0xFFB7C8BE), fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
