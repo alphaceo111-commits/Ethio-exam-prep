@@ -23,6 +23,32 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
+
+-- Create a student profile at signup; privilege/role fields are never read
+-- from user-editable signup metadata.
+create or replace function public.handle_new_student_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  insert into public.profiles (id, display_name, preferred_language)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data ->> 'display_name', ''),
+    case when new.raw_user_meta_data ->> 'preferred_language' = 'am' then 'am' else 'en' end
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$;
+
+drop trigger if exists on_auth_user_created_profile on auth.users;
+create trigger on_auth_user_created_profile
+after insert on auth.users
+for each row execute procedure public.handle_new_student_profile();
+
 create table if not exists public.subjects (
   id text primary key,
   stream text not null check (stream in ('natural','social','both')),
