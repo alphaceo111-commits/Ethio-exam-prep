@@ -34,23 +34,34 @@ import et.ethioexamprep.data.LocalStudyStore
 import et.ethioexamprep.data.Stream
 import et.ethioexamprep.data.StudyCatalog
 
-private enum class Tab(val label: String) { HOME("Home"), SUBJECTS("Subjects"), PRACTICE("Practice"), MOCK("Mock Exam"), SAVED("Saved"), PAPERS("Papers"), PROFILE("Profile") }
+private enum class Tab(val label: String) { PRACTICE("Practice"), MOCK("Mock Exam"), STUDY("Study"), PROGRESS("Progress"), PROFILE("Profile") }
 
 @Composable
 fun EthioExamApp() {
-    var tab by remember { mutableStateOf(Tab.HOME) }
-    var selectedStream by remember { mutableStateOf(Stream.NATURAL) }
-    var selectedSubject by remember { mutableStateOf<String?>(null) }
+    var tab by remember { mutableStateOf(Tab.STUDY) }
 
     Scaffold(
         bottomBar = {
             NavigationBar(containerColor = Color(0xFF123D31)) {
-                Tab.entries.forEach { item ->
+                Tab.entries.forEachIndexed { index, item ->
                     NavigationBarItem(
                         selected = tab == item,
                         onClick = { tab = item },
-                        icon = {},
-                        label = { Text(item.label, fontSize = 10.sp) }
+                        icon = {
+                            Text(
+                                text = listOf("✎", "◷", "▣", "↗", "●")[index],
+                                fontSize = if (item == Tab.STUDY) 25.sp else 19.sp,
+                                fontWeight = if (item == Tab.STUDY) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        label = {
+                            Text(
+                                item.label,
+                                fontSize = if (item == Tab.STUDY) 11.sp else 10.sp,
+                                fontWeight = if (item == Tab.STUDY) FontWeight.Bold else FontWeight.Medium
+                            )
+                        },
+                        alwaysShowLabel = true
                     )
                 }
             }
@@ -58,12 +69,10 @@ fun EthioExamApp() {
         containerColor = Color(0xFF18221F)
     ) { padding ->
         when (tab) {
-            Tab.HOME -> HomeScreen(padding, onSubjects = { tab = Tab.SUBJECTS }, onPapers = { tab = Tab.PAPERS }, onPractice = { tab = Tab.PRACTICE })
-            Tab.SUBJECTS -> SubjectsScreen(padding, selectedStream, { selectedStream = it }, selectedSubject, { selectedSubject = it }, { tab = Tab.PRACTICE })
-            Tab.PRACTICE -> PracticeScreen(padding, selectedSubject)
-            Tab.MOCK -> MockExamScreen(padding)
-            Tab.SAVED -> SavedQuestionsScreen(padding)
-            Tab.PAPERS -> PapersScreen(padding)
+            Tab.PRACTICE -> PracticeScreen(padding, null)
+            Tab.MOCK -> MockExamHubScreen(padding)
+            Tab.STUDY -> StudyScreen(padding)
+            Tab.PROGRESS -> ProgressScreen(padding)
             Tab.PROFILE -> ProfileScreen(padding)
         }
     }
@@ -277,5 +286,103 @@ private fun ProfileScreen(padding: PaddingValues) {
         Text("Accuracy: ${stats.accuracyPercent}%", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
         Text("Bookmarked questions: ${stats.bookmarkedQuestions}", color = Color(0xFFF4F1E8), modifier = Modifier.padding(top = 6.dp))
         Text("Progress is stored locally on this device. Account sync is not connected yet.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp))
+    }
+}
+
+
+@Composable
+private fun StudyScreen(padding: PaddingValues) {
+    var grade by remember { mutableIntStateOf(12) }
+    var stream by remember { mutableStateOf(Stream.NATURAL) }
+    val commonSubjects = listOf("Mathematics", "English", "Amharic", "Mother Tongue", "ICT", "Civics", "Biology", "Chemistry", "Physics", "Geography", "History")
+    val subjects = if (grade >= 11) stream.subjects else commonSubjects
+
+    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+        Text("YOUR STUDY SPACE", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text("Choose your grade", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (9..12).forEach { value ->
+                Button(
+                    onClick = { grade = value },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (grade == value) Color(0xFFD6A63D) else Color(0xFF30463C),
+                        contentColor = if (grade == value) Color(0xFF18221F) else Color.White
+                    ),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp)
+                ) { Text("Grade $value", fontSize = 12.sp) }
+            }
+        }
+        if (grade >= 11) {
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Stream.entries.forEach { item ->
+                    Button(
+                        onClick = { stream = item },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (stream == item) Color(0xFF456B58) else Color(0xFF30463C),
+                            contentColor = Color.White
+                        )
+                    ) { Text(item.title, fontSize = 11.sp) }
+                }
+            }
+        }
+        Text(
+            if (grade >= 11) "${stream.title} · Grade $grade" else "General secondary · Grade $grade",
+            color = Color(0xFFB7C8BE),
+            modifier = Modifier.padding(top = 14.dp, bottom = 10.dp)
+        )
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            items(subjects) { subject ->
+                ActionCard(subject, "Open lessons, textbook chapters and topic practice for Grade $grade.", {})
+            }
+        }
+    }
+}
+
+@Composable
+private fun MockExamHubScreen(padding: PaddingValues) {
+    var destination by remember { mutableStateOf("hub") }
+    when (destination) {
+        "exam" -> MockExamScreen(padding)
+        "papers" -> PapersScreen(padding)
+        else -> Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+            Text("EXAM CENTER", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text("Prepare under exam conditions.", color = Color(0xFFF4F1E8), fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
+            ActionCard("Start a mock examination", "Take a timed test, answer questions and review your result.", { destination = "exam" })
+            Spacer(Modifier.height(12.dp))
+            ActionCard("Past examination papers", "Browse the archive by year, subject and stream. Only verified uploads are presented as available.", { destination = "papers" })
+        }
+    }
+}
+
+@Composable
+private fun ProgressScreen(padding: PaddingValues) {
+    val context = LocalContext.current
+    val stats = remember(context) { LocalStudyStore(context).stats() }
+    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
+        Text("YOUR PROGRESS", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text("See how your preparation is improving.", color = Color(0xFFF4F1E8), fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 18.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatCard("Attempts", stats.attempts.toString(), Modifier.weight(1f))
+            StatCard("Accuracy", "${stats.accuracyPercent}%", Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatCard("Answered", stats.questionsAnswered.toString(), Modifier.weight(1f))
+            StatCard("Correct", stats.correctAnswers.toString(), Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("Your saved questions: ${stats.bookmarkedQuestions}", color = Color(0xFFF4F1E8))
+        Text("These figures come from practice and exam activity recorded on this device.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+@Composable
+private fun StatCard(title: String, value: String, modifier: Modifier = Modifier) {
+    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = Color(0xFF24332D)), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Text(title, color = Color(0xFFB7C8BE), fontSize = 12.sp)
+            Text(value, color = Color(0xFFD6A63D), fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 5.dp))
+        }
     }
 }
