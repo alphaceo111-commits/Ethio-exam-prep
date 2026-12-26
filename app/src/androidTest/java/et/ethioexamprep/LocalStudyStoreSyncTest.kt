@@ -47,6 +47,7 @@ class LocalStudyStoreSyncTest {
         try {
             store.recordQuestionResult("math-001", 2, true)
             val localAnswerTime = store.pendingProgressEvents().single().occurredAtMillis
+            store.setBookmarked("math-001", true)
             val remote = StudyProgressEvent(
                 eventId = "remote-event-001",
                 questionId = "math-001",
