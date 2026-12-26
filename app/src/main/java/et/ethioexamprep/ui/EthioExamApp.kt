@@ -65,7 +65,8 @@ private enum class Tab(val label: String) { PRACTICE("Practice"), MOCK("Mock Exa
 fun EthioExamApp(
     isPasswordRecovery: Boolean = false,
     authRepository: SupabaseAuthRepository = SupabaseAuthRepository(),
-    authSessionVersion: Int = 0
+    authSessionVersion: Int = 0,
+    authCallbackError: String? = null
 ) {
     var tab by remember { mutableStateOf(if (isPasswordRecovery) Tab.PROFILE else Tab.STUDY) }
     var practiceSubject by remember { mutableStateOf<String?>(null) }
@@ -126,7 +127,7 @@ fun EthioExamApp(
                 onExamCenter = { tab = Tab.MOCK }
             )
             Tab.PROGRESS -> ProgressScreen(padding)
-            Tab.PROFILE -> ProfileScreen(padding, isPasswordRecovery, authRepository, authSessionVersion)
+            Tab.PROFILE -> ProfileScreen(padding, isPasswordRecovery, authRepository, authSessionVersion, authCallbackError)
         }
     }
 }
@@ -378,7 +379,8 @@ private fun ProfileScreen(
     padding: PaddingValues,
     isPasswordRecovery: Boolean,
     auth: SupabaseAuthRepository,
-    authSessionVersion: Int
+    authSessionVersion: Int,
+    authCallbackError: String?
 ) {
     val context = LocalContext.current
     val store = remember(context) { LocalStudyStore(context) }
@@ -396,6 +398,9 @@ private fun ProfileScreen(
     var signedInThisSession by remember { mutableStateOf(false) }
     var syncBusy by remember { mutableStateOf(false) }
     var syncMessage by remember { mutableStateOf("") }
+    LaunchedEffect(authCallbackError) {
+        if (!authCallbackError.isNullOrBlank()) authMessage = authCallbackError
+    }
 
     LaunchedEffect(auth, authSessionVersion, isPasswordRecovery) {
         if (auth.isConfigured()) {
@@ -558,7 +563,7 @@ private fun ProfileScreen(
         Text("RECENT ACTIVITY", color = Color(0xFFD6A63D), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
         AttemptHistory(recentAttempts)
         ActionCard("Open revision center", "Review bookmarked questions and questions you answered incorrectly.", { showRevision = true })
-        Text("Study history is stored locally. Cloud synchronization is not enabled until the Supabase database is connected and tested.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp))
+        Text("Study history is always saved on this device first. Cloud synchronization requires the Supabase project credentials and all database migrations to be configured and tested.", color = Color(0xFFB7C8BE), modifier = Modifier.padding(top = 14.dp))
     }
 }
 
