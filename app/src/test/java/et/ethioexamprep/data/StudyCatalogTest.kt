@@ -47,6 +47,17 @@ class StudyCatalogTest {
     }
 
     @Test
+    fun mockExamQuestionSetCoversDifferentSubjectsBeforeRepeating() {
+        val questions = PracticeBank.balancedMockQuestions(8, kotlin.random.Random(7))
+        assertEquals(8, questions.size)
+        assertEquals(8, questions.map { it.subject }.toSet().size)
+
+        val oversized = PracticeBank.balancedMockQuestions(PracticeBank.questions.size + 5, kotlin.random.Random(7))
+        assertEquals(PracticeBank.questions.size, oversized.size)
+        assertEquals(oversized.size, oversized.map { it.id }.toSet().size)
+    }
+
+    @Test
     fun examTimerUsesAbsoluteDeadlineAcrossAppRestarts() {
         val deadline = 120_000L
         assertEquals(120, remainingExamSeconds(deadline, 0L))
