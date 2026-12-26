@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "et.ethioexamprep"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "et.ethioexamprep"
