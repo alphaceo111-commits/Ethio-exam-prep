@@ -1,8 +1,14 @@
 package et.ethioexamprep.data
 
 enum class Stream(val title: String, val subjects: List<String>) {
-    NATURAL("Natural Science", listOf("Mathematics", "English", "Physics", "Chemistry", "Biology")),
-    SOCIAL("Social Science", listOf("Mathematics", "English", "Geography", "History", "Economics"))
+    NATURAL("Natural Science", listOf(
+        "English", "Mathematics", "Physics", "Chemistry", "Biology",
+        "Information Technology", "Agriculture"
+    )),
+    SOCIAL("Social Science", listOf(
+        "English", "Mathematics", "Geography", "History", "Economics",
+        "Information Technology"
+    ))
 }
 
 data class ArchiveYear(
@@ -23,10 +29,13 @@ data class GradeCatalog(
  * textbook PDF or verified lesson content has been uploaded.
  */
 object StudyCatalog {
+    // Subject baseline follows the Ministry of Education's current public fact sheet.
+    // Local language offerings and optional subjects can vary by region and school.
     private val commonSecondarySubjects = listOf(
-        "Mathematics", "English", "Amharic", "Afaan Oromoo",
-        "Physics", "Chemistry", "Biology", "Geography",
-        "History", "Civics and Ethical Education", "ICT"
+        "English", "Mathematics", "Information Technology", "Physics", "Chemistry",
+        "Biology", "Geography", "History", "Civics Education", "Economics",
+        "Native Language", "Amharic", "Afaan Oromoo", "Health and Physical Education",
+        "Federal Language", "Foreign Language", "Performing and Visual Arts"
     )
 
     val grades = (9..10).map { grade ->
