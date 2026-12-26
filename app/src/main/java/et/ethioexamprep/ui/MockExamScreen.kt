@@ -3,6 +3,7 @@ package et.ethioexamprep.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,7 +45,7 @@ private val examIvory = Color(0xFFF4F1E8)
 private val examMuted = Color(0xFFB7C8BE)
 
 @Composable
-fun MockExamScreen() {
+fun MockExamScreen(scaffoldPadding: PaddingValues) {
     val questions = remember { PracticeBank.questions.shuffled().take(8) }
     val answers = remember { mutableStateListOf<Int>().apply { repeat(questions.size) { add(-1) } } }
     val flagged = remember { mutableStateListOf<Boolean>().apply { repeat(questions.size) { add(false) } } }
@@ -66,7 +67,7 @@ fun MockExamScreen() {
     }
 
     if (!started) {
-        Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().padding(scaffoldPadding).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("MOCK EXAM", color = examGold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Text("Entrance exam simulation", color = examIvory, fontSize = 27.sp, fontWeight = FontWeight.Bold)
             Text("An original starter assessment using the current practice bank. It is not an official Ethiopian entrance examination paper.", color = examMuted)
@@ -83,7 +84,7 @@ fun MockExamScreen() {
             }
         }
     } else if (submitted) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().padding(scaffoldPadding).verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("EXAMINATION RESULT", color = examGold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Text("$correctCount / ${questions.size}", color = examIvory, fontSize = 34.sp, fontWeight = FontWeight.Bold)
             Text("${(correctCount * 100) / questions.size}% score • $answeredCount answered • ${questions.size - answeredCount} unanswered", color = examMuted)
@@ -101,7 +102,7 @@ fun MockExamScreen() {
             }
         }
     } else {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().padding(scaffoldPadding).verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("MOCK EXAM", color = examGold, fontWeight = FontWeight.Bold)
                 Text(" ${remaining / 60}:${(remaining % 60).toString().padStart(2, '0')}", color = if (remaining < 60) Color(0xFFFF8A80) else examIvory, fontWeight = FontWeight.Bold, fontSize = 20.sp)
