@@ -517,7 +517,7 @@ private fun ProfileScreen(
                             syncMessage = runCatching { auth.syncProgress(store) }
                                 .fold(
                                     onSuccess = { result ->
-                                        "Synced ${result.uploaded} new answers and ${result.bookmarksUploaded} bookmarks; received ${result.downloaded} account answers and ${result.bookmarksDownloaded} bookmarks."
+                                        "Synced ${result.uploaded} answers, ${result.bookmarksUploaded} bookmarks and ${result.examAttemptsUploaded} exam results; received ${result.downloaded} answers, ${result.bookmarksDownloaded} bookmarks and ${result.examAttemptsDownloaded} exam results."
                                     },
                                     onFailure = { it.message ?: "Progress sync failed. Your local progress is safe." }
                                 )
