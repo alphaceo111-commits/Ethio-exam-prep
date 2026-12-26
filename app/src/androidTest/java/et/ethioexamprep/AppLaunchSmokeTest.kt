@@ -19,7 +19,7 @@ class AppLaunchSmokeTest {
         composeRule.onNodeWithText("ETHIO EXAM PREP").assertIsDisplayed()
         composeRule.onNodeWithText("WELCOME TO YOUR STUDY SPACE").assertIsDisplayed()
 
-        composeRule.onNodeWithText("Mock Exam").performClick()
+        composeRule.onNodeWithText("Exam").performClick()
         composeRule.onNodeWithText("EXAM CENTER").assertIsDisplayed()
         composeRule.onNodeWithText("Past examination papers").performClick()
         composeRule.onNodeWithText(
@@ -29,8 +29,11 @@ class AppLaunchSmokeTest {
         composeRule.onNodeWithText("EXTERNAL GRADE 12 ARCHIVE").assertIsDisplayed()
         composeRule.onNodeWithText("Back to all years").performClick()
 
-        composeRule.onNodeWithText("Progress").performClick()
-        composeRule.onNodeWithText("YOUR PROGRESS").assertIsDisplayed()
+        composeRule.onNodeWithText("Mission").performClick()
+        composeRule.onNodeWithText("YOUR LEARNING MISSION").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Learn").performClick()
+        composeRule.onNodeWithText("LEARN LIBRARY").assertIsDisplayed()
 
         composeRule.onNodeWithText("Profile").performClick()
         composeRule.onNodeWithText("Your learning profile").assertIsDisplayed()
