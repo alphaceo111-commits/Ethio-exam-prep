@@ -98,6 +98,22 @@ class StudyCatalogTest {
         assertEquals(0, ExamAttempt(2, "mock_exam", "Mixed subjects", 0, 0, 2L).scorePercent)
     }
 
+
+    @Test
+    fun textbookCatalogUsesDistinctGradeSubjectSourcesAndMarksArchiveEditions() {
+        assertEquals(
+            TextbookCatalog.resources.size,
+            TextbookCatalog.resources.map { "${it.grade}:${it.subject}" }.toSet().size
+        )
+        assertTrue(TextbookCatalog.resources.all { it.grade in 9..12 && it.pdfUrl.startsWith("http") })
+        assertTrue(TextbookCatalog.resourcesFor(9, "English").single().currentCurriculumEdition)
+        assertTrue(TextbookCatalog.resourcesFor(10, "English").single().currentCurriculumEdition)
+        assertEquals(10, TextbookCatalog.resourcesFor(9, "English").single().chapters.size)
+        assertEquals(10, TextbookCatalog.resourcesFor(10, "English").single().chapters.size)
+        assertFalse(TextbookCatalog.resourcesFor(11, "English").single().currentCurriculumEdition)
+        assertTrue(TextbookCatalog.resourcesFor(12, "Chemistry").isEmpty())
+    }
+
     @Test
     fun everyStarterQuestionUsesACataloguedSubject() {
         val availableSubjects = PracticeBank.questions.map { it.subject }.toSet()
