@@ -244,7 +244,7 @@ class SupabaseAuthRepository {
                 )
             }.getOrNull()
         }
-        store.mergeRemoteProgressEvents(remoteEvents)
+        store.mergeRemoteProgressEvents(remoteEvents.sortedBy { it.occurredAtMillis })
         return ProgressSyncResult(
             uploaded = uploadRows.size,
             downloaded = remoteEvents.size,
