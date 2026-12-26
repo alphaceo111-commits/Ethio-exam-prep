@@ -76,7 +76,25 @@ fun EthioExamApp(
         BrandSplashScreen()
         return
     }
+    var hasSession by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(Tab.PROFILE) }
+
+    LaunchedEffect(authRepository, authSessionVersion, isPasswordRecovery) {
+        runCatching { authRepository.awaitSessionInitialization() }
+        hasSession = authRepository.isSignedIn() && !isPasswordRecovery
+    }
+
+    if (!hasSession || isPasswordRecovery) {
+        ProfileScreen(
+            padding = PaddingValues(0.dp),
+            isPasswordRecovery = isPasswordRecovery,
+            auth = authRepository,
+            authSessionVersion = authSessionVersion,
+            authCallbackError = authCallbackError,
+            onAuthenticated = { hasSession = authRepository.isSignedIn() }
+        )
+        return
+    }
 
     LaunchedEffect(isPasswordRecovery, authCallbackError) {
         if (isPasswordRecovery || !authCallbackError.isNullOrBlank()) tab = Tab.PROFILE
@@ -470,7 +488,8 @@ private fun ProfileScreen(
     isPasswordRecovery: Boolean,
     auth: SupabaseAuthRepository,
     authSessionVersion: Int,
-    authCallbackError: String?
+    authCallbackError: String?,
+    onAuthenticated: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val store = remember(context) { LocalStudyStore(context) }
@@ -590,10 +609,13 @@ private fun ProfileScreen(
                                     onSuccess = {
                                         if (registering) {
                                             signedInThisSession = auth.isSignedIn()
-                                            if (signedInThisSession) "Account created and signed in."
-                                            else "Registration request sent. Check your email for confirmation before signing in."
+                                            if (signedInThisSession) {
+                                                onAuthenticated()
+                                                "Account created and signed in."
+                                            } else "Registration request sent. Check your email for confirmation before signing in."
                                         } else {
                                             signedInThisSession = true
+                                            onAuthenticated()
                                             "Successfully signed in."
                                         }
                                     },
