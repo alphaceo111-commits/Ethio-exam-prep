@@ -179,8 +179,8 @@ private fun PracticeScreen(padding: PaddingValues, preferredSubject: String?) {
     var chosen by remember(preferredSubject, questionIndex) { mutableIntStateOf(-1) }
     var finished by remember(preferredSubject) { mutableStateOf(false) }
     var score by remember(preferredSubject) { mutableIntStateOf(0) }
-    val question = available.getOrNull(questionIndex)
-    var saved by remember(question?.id) { mutableStateOf(question?.let { studyStore.bookmarkedQuestionIds().contains(it.id) } ?: false) }
+    val question = available.getOrNull(questionIndex) ?: PracticeBank.questions.first()
+    var saved by remember(question.id) { mutableStateOf(studyStore.bookmarkedQuestionIds().contains(question.id)) }
 
     if (available.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
