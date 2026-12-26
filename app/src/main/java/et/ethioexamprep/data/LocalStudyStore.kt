@@ -48,7 +48,7 @@ data class LearningStats(
  * A later Room migration can preserve this schema and import these records.
  */
 class LocalStudyStore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 3) {
+    SQLiteOpenHelper(context.applicationContext, "ethio_exam_prep.db", null, 4) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -89,6 +89,16 @@ class LocalStudyStore(context: Context) :
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) db.execSQL("ALTER TABLE question_progress ADD COLUMN last_correct INTEGER NOT NULL DEFAULT 0")
         if (oldVersion < 3) db.execSQL("ALTER TABLE exam_draft ADD COLUMN deadline_at INTEGER NOT NULL DEFAULT 0")
+        if (oldVersion < 4) db.execSQL(
+            """CREATE TABLE IF NOT EXISTS exam_attempts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                mode TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                question_count INTEGER NOT NULL,
+                correct_count INTEGER NOT NULL,
+                completed_at INTEGER NOT NULL
+            )""".trimIndent()
+        )
     }
 
     @Synchronized
