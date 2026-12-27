@@ -6,7 +6,7 @@ An Android-first Ethiopian secondary-school learning and examination-preparation
 - Accurate, sourced learning content. No invented official past papers or answer keys.
 - Grade 9–10 general secondary subject navigation.
 - Grade 11–12 Natural Science and Social Science subject paths.
-- Offline-first practice and device-local progress until cloud sync is configured.
+- Offline-first practice with device-local persistence and optional account-based cloud synchronization.
 - Timed mock examinations with persistent answers and deadlines.
 - No advertising interruptions during examinations.
 
@@ -49,7 +49,7 @@ Built with Kotlin, Jetpack Compose and Material 3.
 - Full Amharic and Afaan Oromoo localization.
 - Production release signing, release build workflow and device-level QA.
 
-Supabase Auth screens and the Kotlin Auth/PostgREST adapter are implemented. The Android CI and signed-release workflows inject the project's public Supabase URL and publishable key at build time; these are public client credentials, never service-role secrets. Cloud progress code synchronizes answer events, bookmarks and exam attempts; local writes and remote merges are transactional and protected against duplicate event replay. SQL migrations are committed under `supabase/migrations`, but they have **not** been applied to a live Supabase project and no live project credentials are available in this repository. Therefore email delivery, recovery links, live RLS policies, cross-device synchronization and server-side behavior remain unverified. Local history is currently single-account-per-device for sync safety; signing into a different account will not upload the first account’s local records. Do not place a service-role key in the Android app. Until the live project is configured and tested, local SQLite remains the reliable store.
+Supabase Auth screens and the Kotlin Auth/PostgREST adapter are implemented. The `ethio-exam-prep` Supabase project is active in `eu-central-1`, and migrations `0001` through `0007` are applied to its database. The Android CI and signed-release workflows inject the project's public Supabase URL and publishable key at build time; these are public client credentials, never service-role secrets. The auth-user profile trigger and `public.profiles.username` constraint are present in the live schema. Cloud progress code synchronizes answer events, bookmarks and exam attempts; local writes and remote merges are designed for idempotent replay. However, email delivery, confirmation deep links, password recovery, sign-out, RLS behavior and multi-device conflict handling still require end-to-end tests using real accounts. The live database currently has no student profile records or learning-content rows, so a successful schema migration must not be mistaken for populated content or tested authentication. Local SQLite remains the reliable fallback until those workflows pass. Do not place a service-role key in the Android app.
 
 ## Android project and verification
 
@@ -59,7 +59,7 @@ Supabase Auth screens and the Kotlin Auth/PostgREST adapter are implemented. The
 - Target SDK: 35
 - Java/Kotlin target: 17
 
-GitHub Actions runs Android unit tests and assembles a **debug APK** on pushes and pull requests. Emulator smoke tests exercise app navigation and local/cloud-sync store behavior on Android API 30 and 35; hosted emulator startup has been intermittent and a passing emulator run does not replace physical-device QA. A separate tag-triggered signed-release workflow is defined, but it will run only after the four GitHub Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`,  The private keystore must never be committed to Git. No production-signed APK has been generated yet.
+GitHub Actions runs Android unit tests and assembles a **debug APK** on pushes and pull requests. Emulator smoke tests verify the branded launch, unauthenticated login gate and registration form on Android API 35. Hosted emulator startup has been unstable on the Ubuntu 26.04 image; CI is pinned to Ubuntu 24.04 while emulator reliability is re-established. A passing emulator run does not replace physical-device QA. A separate tag-triggered signed-release workflow is defined, but it will run only after the four GitHub Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`,  The private keystore must never be committed to Git. No production-signed APK has been generated yet. The latest successful workflow produced a debug APK only.
 
 ## Archive integrity
 
