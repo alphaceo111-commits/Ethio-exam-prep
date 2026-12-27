@@ -2,6 +2,7 @@ package et.ethioexamprep
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -15,31 +16,30 @@ class AppLaunchSmokeTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun allPrimaryTabsAndExamArchiveNavigationRenderOnDevice() {
+    fun freshInstallShowsBrandSplashLoginAndCompleteCurrentRegistrationFields() {
+        // The first composition must show the branded startup experience.
         composeRule.onNodeWithText("ETHIO EXAM PREP").assertIsDisplayed()
-        composeRule.onNodeWithText("WELCOME TO YOUR STUDY SPACE").assertIsDisplayed()
 
-        composeRule.onNodeWithText("Exam").performClick()
-        composeRule.onNodeWithText("EXAM CENTER").assertIsDisplayed()
-        composeRule.onNodeWithText("Past examination papers").performClick()
-        composeRule.onNodeWithText(
-            "Browse past Ethiopian examination years from 2016 EC through 2018 EC."
-        ).assertIsDisplayed()
-        composeRule.onNodeWithText("Examination year 2018 EC").performClick()
-        composeRule.onNodeWithText("EXTERNAL GRADE 12 ARCHIVE").assertIsDisplayed()
-        composeRule.onNodeWithText("Back to all years").performClick()
+        // The splash intentionally remains visible for 2.6 seconds before account entry.
+        composeRule.waitUntil(12_000) {
+            composeRule.onAllNodesWithText("STUDENT ACCOUNT").fetchSemanticsNodes().isNotEmpty()
+        }
 
-        composeRule.onNodeWithText("Mission").performClick()
-        composeRule.onNodeWithText("YOUR LEARNING MISSION").assertIsDisplayed()
+        composeRule.onNodeWithText("Sign in").assertIsDisplayed()
+        composeRule.onNodeWithText("Forgot password?").assertIsDisplayed()
 
-        composeRule.onNodeWithText("Learn").performClick()
-        composeRule.onNodeWithText("LEARN LIBRARY").assertIsDisplayed()
+        // A fresh install must not expose the student dashboard before authentication.
+        composeRule.onNodeWithText("Register").performClick()
+        composeRule.onNodeWithText("Display name").assertIsDisplayed()
+        composeRule.onNodeWithText("Username (3–20 letters, numbers or _)").assertIsDisplayed()
+        composeRule.onNodeWithText("Grade (9–12)").assertIsDisplayed()
+        composeRule.onNodeWithText("Academic stream").assertIsDisplayed()
+        composeRule.onNodeWithText("Natural Science").assertIsDisplayed()
+        composeRule.onNodeWithText("Social Science").assertIsDisplayed()
+        composeRule.onNodeWithText("Create account").assertIsDisplayed()
 
-        composeRule.onNodeWithText("Profile").performClick()
-        composeRule.onNodeWithText("Your learning profile").assertIsDisplayed()
-        composeRule.onNodeWithText("Cloud account service is not configured.").assertIsDisplayed()
-
-        composeRule.onNodeWithText("Study").performClick()
-        composeRule.onNodeWithText("WELCOME TO YOUR STUDY SPACE").assertIsDisplayed()
+        composeRule.onNodeWithText("Sign in").performClick()
+        composeRule.onNodeWithText("STUDENT ACCOUNT").assertIsDisplayed()
+        composeRule.onNodeWithText("Sign in").assertIsDisplayed()
     }
 }
