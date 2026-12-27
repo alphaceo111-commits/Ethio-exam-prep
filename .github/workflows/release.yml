@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   signed-release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -50,13 +50,16 @@ jobs:
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/ethio-exam-prep-release.jks" >> "$GITHUB_ENV"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ethio-exam-prep-release.jks"
           test -s "$RUNNER_TEMP/ethio-exam-prep-release.jks"
-      - name: Run Android 15 emulator smoke tests before signing
+      - name: Run Android 15 launch and registration smoke tests before signing
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
+          emulator-boot-timeout: 900
+          disable-animations: true
           script: gradle connectedDebugAndroidTest --stacktrace
       - name: Run unit tests and assemble signed release APK
         run: gradle testDebugUnitTest assembleRelease --stacktrace
