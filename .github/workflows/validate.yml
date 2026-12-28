@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Restore original app source
+        run: gzip -dc assets/app.js.gz > assets/app.js
       - name: JavaScript syntax
         run: for f in assets/*.js; do node --check "$f"; done
       - name: Project validation tests

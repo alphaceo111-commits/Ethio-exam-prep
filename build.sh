@@ -1,6 +1,8 @@
 #!/bin/sh
 # Ubuntu: apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 default-jdk-headless
 set -e
+# Restore the full application source from its lossless compressed repository copy.
+gzip -dc assets/app.js.gz > assets/app.js
 J=/usr/lib/android-sdk/platforms/android-23/android.jar
 rm -rf out; mkdir -p out/classes
 javac -source 8 -target 8 -bootclasspath $J -d out/classes src/com/alpha/ethio/*.java
