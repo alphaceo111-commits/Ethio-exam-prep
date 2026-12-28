@@ -3,3 +3,4 @@ Build workflow retry after SDK installer fix.
 Rebuild attempt 3.
 Retry after setup action package fix.
 Java compiler compatibility fixed.
+D8 JAR input fix.
