@@ -1,0 +1,1 @@
+Android APK build workflow trigger. Source of truth remains assets/app.js.gz.
