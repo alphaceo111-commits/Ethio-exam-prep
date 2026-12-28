@@ -1,0 +1,2 @@
+/* Public Supabase configuration; publishable client key only. Never place service-role secrets here. */
+window.ETHIO_CONFIG={SUPABASE_URL:'https://dsuxcwhybfqonpitpbun.supabase.co',SUPABASE_ANON_KEY:'sb_publishable_zMJq-oEyMGuxgy60YmRO9A_6AhDPlpI',APP_URL:''};
