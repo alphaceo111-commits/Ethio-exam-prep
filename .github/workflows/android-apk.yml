@@ -31,7 +31,9 @@ jobs:
         run: sdkmanager "platforms;android-23" "build-tools;35.0.0"
 
       - name: Restore losslessly stored app source
-        run: gzip -dc assets/app.js.gz > assets/app.js
+        run: |
+          gzip -dc assets/app.js.gz > assets/app.js
+          rm assets/app.js.gz
 
       - name: Compile native Android activity
         shell: bash
