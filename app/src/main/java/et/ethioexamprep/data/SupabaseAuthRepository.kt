@@ -97,11 +97,14 @@ class SupabaseAuthRepository {
         onError: (Throwable) -> Unit = {}
     ) {
         if (configured) {
-            client!!.handleDeeplinks(
-                intent = intent,
-                onSessionSuccess = { onSessionSuccess() },
-                onError = onError
-            )
+            try {
+                client!!.handleDeeplinks(
+                    intent = intent,
+                    onSessionSuccess = { onSessionSuccess() }
+                )
+            } catch (error: Throwable) {
+                onError(error)
+            }
         }
     }
 
