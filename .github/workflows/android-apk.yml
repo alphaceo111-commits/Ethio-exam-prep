@@ -41,7 +41,7 @@ jobs:
           BT="$SDK_ROOT/build-tools/35.0.0"
           ANDROID_JAR="$SDK_ROOT/platforms/android-23/android.jar"
           mkdir -p out/classes out/dex
-          javac -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d out/classes src/com/alpha/ethio/*.java
+          javac --release 8 -classpath "$ANDROID_JAR" -d out/classes src/com/alpha/ethio/*.java
           "$BT/d8" --min-api 23 --lib "$ANDROID_JAR" --output out/dex out/classes
           cp out/dex/classes.dex out/classes.dex
 
