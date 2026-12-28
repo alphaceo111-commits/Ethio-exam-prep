@@ -42,7 +42,8 @@ jobs:
           ANDROID_JAR="$SDK_ROOT/platforms/android-23/android.jar"
           mkdir -p out/classes out/dex
           javac --release 8 -classpath "$ANDROID_JAR" -d out/classes src/com/alpha/ethio/*.java
-          "$BT/d8" --min-api 23 --lib "$ANDROID_JAR" --output out/dex out/classes
+          jar cf out/classes.jar -C out/classes .
+          "$BT/d8" --min-api 23 --lib "$ANDROID_JAR" --output out/dex out/classes.jar
           cp out/dex/classes.dex out/classes.dex
 
       - name: Package application
