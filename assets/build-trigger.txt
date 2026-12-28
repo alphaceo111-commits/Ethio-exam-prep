@@ -2,3 +2,4 @@ Android APK build workflow trigger. Source of truth remains assets/app.js.gz.
 Build workflow retry after SDK installer fix.
 Rebuild attempt 3.
 Retry after setup action package fix.
+Java compiler compatibility fixed.
