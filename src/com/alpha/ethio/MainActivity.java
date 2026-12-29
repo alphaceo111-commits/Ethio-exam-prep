@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
 import android.webkit.DownloadListener;
 import android.app.DownloadManager;
 import android.net.Uri;
@@ -42,6 +43,7 @@ public class MainActivity extends Activity {
     super.onCreate(b);
     w = new WebView(this);
     w.getSettings().setJavaScriptEnabled(true);
+    w.setWebChromeClient(new WebChromeClient());
     w.getSettings().setDomStorageEnabled(true);
     w.getSettings().setAllowFileAccess(true);
     w.getSettings().setAllowContentAccess(false);
