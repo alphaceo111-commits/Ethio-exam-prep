@@ -47,6 +47,13 @@
 - Android backup is disabled to prevent copying ciphertext without the device Keystore key.
 - The ID remains local to the device until app data is cleared or the app is uninstalled.
 
+## 2.3 — Grade 9–12 Textbook Library
+- Added a dedicated searchable textbook-library interface with grade tabs for Grades 9, 10, 11 and 12.
+- Added direct provider detail-page links for all 34 currently listed textbooks: Grade 9 (10), Grade 10 (11), Grade 11 (5), Grade 12 (8).
+- Added responsive textbook cards, subject search, grade-specific counts and source attribution.
+- Kept PDF hosting with the provider; the app opens the source page rather than copying copyrighted textbook files into the APK.
+- Extended textbook validation to check unique slugs, grade filtering, search and app asset loading.
+
 ## 2.1 — 200 Short Revision Notes
 - Added exactly 200 concise, grade-tagged revision notes across 13 subjects: Mathematics, English, Biology, Chemistry, Physics, History, Geography, Economics, Information Technology, Amharic, Agriculture, Health and Physical Education, and Citizenship Education.
 - Distributed notes across Grades 9–12 and added grade, subject and keyword filters.
