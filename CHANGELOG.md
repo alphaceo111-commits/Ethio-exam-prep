@@ -40,6 +40,13 @@
 - Explicitly excludes 2019 E.C.; it is not represented as an available paper year.
 - Added catalogue validation for paper-year metadata and source URLs.
 
+## 2.2 — National ID device-only secure storage
+- Registration asks for the Ethiopian National ID.
+- The ID is encrypted with AES-256-GCM using a key protected by Android Keystore; only ciphertext is saved in private app storage.
+- The ID is excluded from Supabase Auth metadata, profile rows and WebView localStorage.
+- Android backup is disabled to prevent copying ciphertext without the device Keystore key.
+- The ID remains local to the device until app data is cleared or the app is uninstalled.
+
 ## 2.1 — 200 Short Revision Notes
 - Added exactly 200 concise, grade-tagged revision notes across 13 subjects: Mathematics, English, Biology, Chemistry, Physics, History, Geography, Economics, Information Technology, Amharic, Agriculture, Health and Physical Education, and Citizenship Education.
 - Distributed notes across Grades 9–12 and added grade, subject and keyword filters.
