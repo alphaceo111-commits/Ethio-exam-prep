@@ -35,9 +35,9 @@
 
 ## 1.10 — Textbook and entrance-paper library completion
 - Corrected textbook detail-page links to the provider's `/subject/textbook-detail` route and added a full-catalogue fallback.
-- Added a curated Grade 12 entrance-paper catalogue for 2016, 2017 and 2018 E.C. with year, G.C. equivalent, subject coverage, paper counts and question counts.
+- Added a curated Grade 12 entrance-paper catalogue for 2012 through 2018 E.C. with year, G.C. equivalent, subject coverage, paper counts and question counts.
 - Past-paper screen now exposes the year collections directly (including question PDFs and answer/explanation PDFs on the source site) while retaining the separate ETHIO EXAM PREP Supabase-published-paper area.
-- Explicitly excludes 2019 E.C.; it is not represented as an available paper year.
+- Explicitly excludes 2019 E.C. and later future years until papers are officially available.
 - Added catalogue validation for paper-year metadata and source URLs.
 
 ## 2.2 — National ID device-only secure storage
