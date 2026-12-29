@@ -19,6 +19,13 @@ This source is configured for the existing `ethio-exam-prep` Supabase project us
 - Configure SMTP and email confirmation templates for production.
 - Configure the password recovery redirect/deep-link destination. The app currently sends the recovery email request; the reset-link return/deep-link password update screen still needs to be completed and verified.
 
+## Ethiopian National ID privacy
+- Registration captures the ID in the Android app.
+- `MainActivity` encrypts it using AES/GCM/NoPadding with a 256-bit key held in Android Keystore; only the IV and ciphertext are stored in private app SharedPreferences.
+- The ID is not sent to Supabase Auth or stored in `public.profiles`, and is not written to WebView localStorage.
+- It remains on that device only. Clearing app data or uninstalling removes the encrypted record and key. It is not synchronized across devices.
+- Browser-only registration is intentionally unsupported for this field because it cannot use the Android Keystore.
+
 ## Build
 The supplied project uses a legacy `aapt`/`dalvik-exchange` build script. Required tools: Android SDK platform 23, `aapt`, `zipalign`, `apksigner`, `dalvik-exchange`, and JDK. Run `./build.sh` in that environment. The current ChatGPT build environment does not contain the Android SDK build tools, so a new APK could not be compiled or signed here.
 
