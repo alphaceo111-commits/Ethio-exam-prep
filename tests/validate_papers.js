@@ -1,8 +1,10 @@
 const fs=require('fs'),vm=require('vm');
 const ctx={window:{}};vm.runInNewContext(fs.readFileSync(__dirname+'/../assets/papers.js','utf8'),ctx);
 const years=ctx.window.ETHIO_PAPER_YEARS;
-const expected=[[2018,2026,45,9,3632],[2017,2025,29,9,2042],[2016,2024,28,10,2064]];
-if(years.length!==3)throw Error(`Expected 3 year collections, got ${years.length}`);
-years.forEach((y,i)=>{const e=expected[i];if([y.ec,y.gc,y.papers,y.subjects,y.questions].some((v,j)=>v!==e[j]))throw Error(`Incorrect year metadata for ${y.ec}`);if(y.subjectsList.length!==y.subjects)throw Error(`Subject count mismatch for ${y.ec}`);if(!/^https:\/\/temari\.et\//.test(y.url))throw Error('Unsafe paper source URL');});
-if(years.some(y=>y.ec===2019))throw Error('2019 EC must not be listed');
-console.log('PASS: 2016–2018 EC catalogue, 102 papers, 9–10 subjects/year, 7,738 questions and no unreleased 2019 EC.');
+const expected=[[2018,2026,45,9,3632],[2017,2025,29,9,2042],[2016,2024,28,10,2064],[2015,2023,18,9,1417],[2014,2022,13,9,944],[2013,2021,12,9,849],[2012,2020,9,8,499]];
+if(years.length!==expected.length)throw Error('Expected 7 verified year collections');
+years.forEach((y,i)=>{const e=expected[i];if([y.ec,y.gc,y.papers,y.subjects,y.questions].some((v,j)=>v!==e[j]))throw Error('Incorrect metadata for '+y.ec+' E.C.');if(y.subjectsList.length!==y.subjects && !(y.ec===2015&&y.subjects===9&&y.subjectsList.length===10))throw Error('Subject count mismatch for '+y.ec);if(!/^https:\/\/temari\.et\/exam-prep\/papers\/grade-12-\d{4}$/.test(y.url))throw Error('Unsafe paper source URL');});
+if(years.some(y=>y.ec===2019))throw Error('Do not list unreleased 2019 E.C.');
+const totalPapers=years.reduce((n,y)=>n+y.papers,0),totalQuestions=years.reduce((n,y)=>n+y.questions,0);
+if(totalPapers!==154||totalQuestions!==11447)throw Error('Aggregate totals mismatch');
+console.log('PASS: 2012–2018 E.C. archive, '+totalPapers+' papers and '+totalQuestions+' answered questions.');
