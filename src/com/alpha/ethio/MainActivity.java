@@ -14,6 +14,7 @@ import android.widget.Toast;
 import android.os.Handler;
 import android.os.Looper;
 import android.content.SharedPreferences;
+import android.content.Intent;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
@@ -44,7 +45,15 @@ public class MainActivity extends Activity {
     w.getSettings().setDomStorageEnabled(true);
     w.getSettings().setAllowFileAccess(true);
     w.getSettings().setAllowContentAccess(false);
-    w.setWebViewClient(new WebViewClient());
+    w.setWebViewClient(new WebViewClient() {
+      @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+        if (url != null && url.startsWith("file:///android_asset/")) return false;
+        if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
+          try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+        }
+        return true;
+      }
+    });
     w.setDownloadListener(new DownloadListener() {
       @Override public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
         try {
@@ -104,25 +113,6 @@ public class MainActivity extends Activity {
         String encoded = Base64.encodeToString(payload.array(), Base64.NO_WRAP);
         return getSharedPreferences(ID_PREFS, MODE_PRIVATE).edit().putString(ID_VALUE, encoded).commit();
       } catch (Exception e) { return false; }
-    }
-
-    @JavascriptInterface public String getNationalId() {
-      try {
-        String encoded = getSharedPreferences(ID_PREFS, MODE_PRIVATE).getString(ID_VALUE, null);
-        if (encoded == null) return "";
-        ByteBuffer payload = ByteBuffer.wrap(Base64.decode(encoded, Base64.NO_WRAP));
-        int ivLength = payload.getInt();
-        if (ivLength < 12 || ivLength > 16 || payload.remaining() <= ivLength) return "";
-        byte[] iv = new byte[ivLength]; payload.get(iv);
-        byte[] encrypted = new byte[payload.remaining()]; payload.get(encrypted);
-        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.DECRYPT_MODE, getOrCreateIdentityKey(), new GCMParameterSpec(128, iv));
-        return new String(cipher.doFinal(encrypted), "UTF-8");
-      } catch (Exception e) { return ""; }
-    }
-
-    @JavascriptInterface public boolean clearNationalId() {
-      return getSharedPreferences(ID_PREFS, MODE_PRIVATE).edit().remove(ID_VALUE).commit();
     }
 
     @JavascriptInterface public void request(final String address, final String method, final String body,
